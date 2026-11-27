@@ -59,7 +59,7 @@ window.CONFIG = {
         "two meteor showers were going on that night. the sky was literally throwing confetti",
     ],
     garden: true,                        // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
-    nightMode: true,                     // after 11pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
+    nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".

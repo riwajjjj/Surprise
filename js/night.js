@@ -1,7 +1,7 @@
-/* night.js: night mode: after 11pm the page dims, stars come out, a goodnight note */
+/* night.js: night mode: after 8pm the page dims, stars come out, a goodnight note */
 
 (() => {
-    /* ---------- night mode: after 11pm the page dims, stars come out, and a goodnight note pops up once a night ---------- */
+    /* ---------- night mode: after 8pm the page dims, stars come out, and a goodnight note pops up once a night ---------- */
     (function night() {
         const sky = $("#night"), note = $("#nightNote");
         if (C.nightMode === false || !sky) return;
