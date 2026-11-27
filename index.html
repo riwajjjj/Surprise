@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="css/sections.css">
     <link rel="stylesheet" href="css/scrapbook.css">
     <link rel="stylesheet" href="css/sky.css">
+    <link rel="stylesheet" href="css/birthsky.css">
     <link rel="stylesheet" href="css/film.css">
     <link rel="stylesheet" href="css/reasons.css">
     <link rel="stylesheet" href="css/garden.css">
@@ -121,6 +122,36 @@
                 <p class="type sky-hint">tap the sky to make a wish ✦</p>
             </div>
             <div class="sky-notes" id="skyNotes"></div>
+        </div>
+
+        <!-- one lap around the sun: how far the Earth has carried you two since that night (config.js → travelled) -->
+        <div class="lap" id="lap" hidden>
+            <span class="washi dots" style="--wash:var(--butter);top:-12px;left:calc(50% - 48px);transform:rotate(-3deg)"></span>
+            <svg class="lap-orbit" id="lapOrbit" viewBox="0 0 200 200" aria-hidden="true"></svg>
+            <div class="lap-text">
+                <p class="type tiny lap-kick">since that night, the earth has carried us</p>
+                <p class="lap-km" id="lapKm" aria-live="off">0 km</p>
+                <p class="type tiny lap-kick">around the sun, together</p>
+                <p class="hand lap-note" id="lapNote"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ THE NIGHT THE WORLD GOT YOU: the sky the night she was born, and her star (config.js → birthSky) ============ -->
+    <section id="birthsky" class="band sky-band" hidden>
+        <div class="sec-title">
+            <span class="label-tape">the night the world got you</span>
+            <span class="hand note" id="bsNote">the real sky the night you were born</span>
+        </div>
+        <div class="sky-wrap">
+            <div class="sky-card" id="bsCard">
+                <span class="washi" style="--wash:var(--rose);top:-12px;left:calc(50% - 48px);transform:rotate(-3deg)"></span>
+                <svg id="bsChart" viewBox="0 0 420 420" role="img"></svg>
+                <p class="type sky-when" id="bsWhen"></p>
+                <p class="hand sky-cap">the night the world got you ♡</p>
+                <p class="type sky-hint">find your star ✦</p>
+            </div>
+            <div class="sky-notes" id="bsNotes"></div>
         </div>
     </section>
 
@@ -284,6 +315,10 @@
 <script src="js/scrapbook.js"></script>
 <script src="js/sky-data.js"></script>
 <script src="js/sky.js"></script>
+<script src="js/lib/astronomy.min.js"></script>
+<script src="js/lap.js"></script>
+<script src="js/birthsky-data.js"></script>
+<script src="js/birthsky.js"></script>
 <script src="js/film.js"></script>
 <script src="js/lightbox.js"></script>
 <script src="js/reasons.js"></script>

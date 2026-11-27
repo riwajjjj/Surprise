@@ -58,7 +58,18 @@ window.CONFIG = {
         "Saturn was there, three nights after its brightest night of the whole year. even the planets showed up for us",
         "two meteor showers were going on that night. the sky was literally throwing confetti",
     ],
-    garden: true,                        // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
+    travelled: true,                     // under the star chart: a live counter of how far the Earth has carried you two around the sun since 'since' (false to hide)
+    // "the night the world got you": the real sky the night she was born, with HER star circled
+    // (a star whose light left it the year she was born, so it's been travelling her whole life to reach her). null = off.
+    birthSky: {
+        born: "08.08.2005",              // her birthday dd.mm.yyyy  ← CHANGE 2005 TO HER REAL BIRTH YEAR
+        time: "",                        // the time she was born, e.g. "14:20" ("" = 9pm that night)
+        place: "Kathmandu",              // where she was born, and its position (look it up on Google Maps: right-click → the two numbers)
+        lat: 27.72, lon: 85.32,
+        timeZone: "Asia/Kathmandu",      // the time zone of that place
+        notes: []                        // optional extra handwritten notes beside the chart, e.g. ["you were born on a rainy night"]
+    },
+    garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.

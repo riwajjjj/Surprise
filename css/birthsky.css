@@ -1,0 +1,73 @@
+/* birthsky.css: "one lap around the sun" (the km counter under "that night") and
+   "the night the world got you" (the sky the night she was born, with her star circled).
+   The star chart itself reuses sky.css. */
+
+/* ---------- one lap around the sun ---------- */
+.lap{position:relative;display:flex;align-items:center;gap:clamp(18px,4vw,40px);max-width:640px;margin:clamp(56px,8vw,90px) auto 0;
+    padding:22px clamp(18px,4vw,34px) 24px;background:var(--card);transform:rotate(.8deg);
+    box-shadow:0 1px 2px rgba(0,0,0,.2),0 26px 34px -20px rgba(0,0,0,.7);
+    transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.lap:not(.shown){opacity:0;transform:rotate(.8deg) translateY(20px)}
+.lap-orbit{flex:none;width:clamp(130px,26vw,170px);height:auto;overflow:visible}
+.lap-path{fill:none;stroke:rgba(43,34,30,.28);stroke-width:1.3;stroke-dasharray:3 4}
+.lap-done{fill:none;stroke:#d9a441;stroke-width:3;stroke-linecap:round}
+.lap-sun circle{fill:#f1b84b}
+.lap-rays line{stroke:#f1b84b;stroke-width:2;stroke-linecap:round}
+.lap.shown .lap-sun{animation:lapSpin 40s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lapSpin{to{transform:rotate(360deg)}}
+.lap-start path{fill:var(--cherry)}
+.e-sea{fill:#5b8fc7;stroke:#fbf8f2;stroke-width:1.5}
+.e-land{fill:none;stroke:#7fb27a;stroke-width:2.4;stroke-linecap:round}
+.lap-lbl{font-family:var(--f-hand),cursive;font-size:15px;fill:var(--soft);text-anchor:middle}
+.lap-earth .lap-lbl{fill:var(--cherry)}
+.lap-text{min-width:0;text-align:left}
+.lap-kick{margin:0;color:var(--soft)}
+.lap-km{margin:4px 0;font-family:var(--f-stamp),monospace;font-size:clamp(26px,5.4vw,40px);line-height:1.1;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.lap-note{margin:10px 0 0;font-size:23px;line-height:1.12;color:var(--cherry);text-wrap:pretty}
+
+/* ---------- the night the world got you ---------- */
+#birthsky .sky-card{transform:rotate(1deg)}
+#birthsky .sky-wrap{grid-template-columns:minmax(0,290px) minmax(0,470px)}   /* mirrored: notes on the left this time */
+#birthsky .sky-notes{order:-1;justify-items:end}
+#birthsky .sky-arrow{left:auto;right:-66px;transform:scaleX(-1)}
+#birthsky .sky-note:nth-child(even) .sky-arrow{transform:scale(-1,-1)}
+#birthsky .sky-note:nth-child(2){margin-left:0;margin-right:26px}
+#birthsky .sky-note:nth-child(3){margin-left:0;margin-right:6px}
+#birthsky .sky-note:nth-child(4){margin-left:0;margin-right:20px}
+.star-note{display:flex;align-items:flex-start;gap:10px;font-size:21px!important}
+.star-note b{font-weight:600;color:var(--cherry)}
+.hs-icon{flex:none;font-size:26px;line-height:1;color:#d9a441}
+.planet.venus{fill:#fff3d6}
+.planet.jupiter{fill:#f2dcb0}
+.planet.mercury{fill:#d8cfc4}
+
+/* her star: a gold ring that breathes, a hand-drawn arrow, and it sparkles when she taps it */
+.her-star{cursor:pointer}
+.hs-dot{fill:#fff4cf}
+.hs-ring{fill:none;stroke:#f4c86a;stroke-width:1.4}
+.hs-ring2{fill:none;stroke:#f4c86a;stroke-width:.8;opacity:.5;stroke-dasharray:2 3}
+.hs-lead{fill:none;stroke:#f4c86a;stroke-width:1.2;stroke-linecap:round}
+.sky-label.hs-label{fill:#ffd98a;font-size:20px}
+.sky-card.live .hs-ring{animation:hsBreathe 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.sky-card.live .hs-ring2{animation:hsSpin 14s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hsBreathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.6}}
+@keyframes hsSpin{to{transform:rotate(360deg)}}
+.her-star.pop .hs-dot{animation:hsPop .7s ease-out}
+@keyframes hsPop{40%{transform:scale(2.6)}}
+.her-star .hs-dot{transform-box:fill-box;transform-origin:center}
+/* her star's label fades in with the others */
+.sky-card:not(.shown) .her-star{opacity:0}
+.her-star{transition:opacity 1.6s ease 2.8s}
+
+@media (max-width:860px){
+    #birthsky .sky-wrap{grid-template-columns:minmax(0,470px)}
+    #birthsky .sky-notes{order:0;justify-items:center}
+    #birthsky .sky-note:nth-child(n){margin-right:0}
+}
+@media (max-width:560px){
+    .lap{flex-direction:column;text-align:center;gap:12px}
+    .lap-text{text-align:center}
+    .lap-orbit{width:150px}
+    .lap-note{font-size:21px}
+}
