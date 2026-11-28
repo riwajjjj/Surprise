@@ -55,6 +55,7 @@
         const p = bodyAt(A.Body[name]); if (p[1] > 2) S.labels.push({ text: name, at: p, planet: cls });
     });
     const moonPos = bodyAt(A.Body.Moon), illum = A.Illumination(A.Body.Moon, time), lit = Math.round(illum.phase_fraction * 100), waning = A.MoonPhase(time) > 180;
+    if (moonPos[1] > 0) S.labels.push({ text: "the Moon", at: moonPos, planet: "moon" });
 
     /* ---------- meteor showers going on that night (IMO calendar; dates every year), streaming from their radiants ---------- */
     const SHOWERS = [   // name, first day, last day (dd.mm), radiant [ra°, dec°], strength
@@ -104,9 +105,9 @@
                 : mo2 < 12 ? `when you were a tiny baby, only ${span} old` : `when you were just a little one, ${span} old`;
         const seen = best.at[1] > 0 ? "" : " (it was just under the horizon that night, so it's not on the chart, but it was there)";
         const kind = best.mag < 1.5 ? "one of the brightest stars in the sky" : best.mag < 3.5 ? "a star" : "a small, quiet star";
-        notes.push(`<div class="sky-note"><div class="m m-note torn star-note"><span class="hs-icon" aria-hidden="true">✦</span><span><b>${esc(best.name)}</b>, ${kind}${best.mag < 1.5 ? "," : ""} in ${esc(best.con)}. it's ${best.ly} light years away, so the light you see from it tonight left it in ${leftYear}, ${when}. it's been travelling your whole life to reach you${seen}.</span></div>${SKY_ARROW}</div>`);
+        notes.push(`<div class="sky-note"><div class="m m-note torn star-note"><span class="hs-icon" aria-hidden="true">✦</span><span><b>${esc(best.name)}</b>, ${kind}${best.mag < 1.5 ? "," : ""} in ${esc(best.con)}. it's ${best.ly} light years away, so the light you see from it tonight left it in ${leftYear}, ${when}. it's been travelling ${gap < -.5 ? "almost " : ""}your whole life to reach you${seen}.</span></div>${SKY_ARROW}</div>`);
     }
-    const moonText = moonPos[1] > 0 ? `the moon was out that night: ${waning ? "waning" : "waxing"}, ${lit}% lit`
+    const moonText = moonPos[1] > 0 ? (lit >= 99 ? `a full moon was out that night, ${lit}% lit` : lit >= 90 ? `the moon was out that night, almost full: ${lit}% lit` : `the moon was out that night: ${waning ? "waning" : "waxing"}, ${lit}% lit`)
         : `the moon was below the horizon that night (${waning ? "waning" : "waxing"}, ${lit}% lit). the stars had the sky to themselves`;
     notes.push(`<div class="sky-note"><div class="m m-note torn moon-note">${skyMoonSVG(lit, waning)}<span>${moonText}</span></div>${SKY_ARROW}</div>`);
     if (active.length) notes.push(`<div class="sky-note"><div class="m m-note torn">the ${esc(active[0].name)} meteor shower was going on the night you were born. shooting stars, right on time</div>${SKY_ARROW}</div>`);

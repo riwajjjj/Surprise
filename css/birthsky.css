@@ -71,3 +71,4 @@
     .lap-orbit{width:150px}
     .lap-note{font-size:21px}
 }
+.planet.moon{fill:#fff6dc;r:6px;filter:drop-shadow(0 0 6px rgba(255,246,220,.7))}

@@ -62,8 +62,8 @@ window.CONFIG = {
     // "the night the world got you": the real sky the night she was born, with HER star circled
     // (a star whose light left it the year she was born, so it's been travelling her whole life to reach her). null = off.
     birthSky: {
-        born: "08.08.2005",              // her birthday dd.mm.yyyy  ← CHANGE 2005 TO HER REAL BIRTH YEAR
-        time: "",                        // the time she was born, e.g. "14:20" ("" = 9pm that night)
+        born: "08.08.2006",              // her birthday dd.mm.yyyy
+        time: "00:45",                   // the time she was born, e.g. "14:20" ("" = 9pm that night)
         place: "Kathmandu",              // where she was born, and its position (look it up on Google Maps: right-click → the two numbers)
         lat: 27.72, lon: 85.32,
         timeZone: "Asia/Kathmandu",      // the time zone of that place
