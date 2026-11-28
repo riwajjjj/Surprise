@@ -109,7 +109,7 @@ window.CONFIG = {
     shuffleMusic: true,                  // true = Love Story first, then the rest shuffled
 
     bgMusic: true,                       // soft generated music, used only if the playlist above is empty (false = off)
-    bgVolume: 0.5,                       // background music volume, 0 to 1
+    bgVolume: 0.6,                       // background music volume, 0 to 1
 
     // PHOTO BOOTH STRIP: the 3 black & white photos at the top left of the first screen (they show in black & white)
     booth: ["photos/2.jpg", "photos/3.jpg", "photos/4.jpg"],                 // top, middle, bottom. Use [] to hide the strip
