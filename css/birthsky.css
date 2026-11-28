@@ -72,3 +72,4 @@
     .lap-note{font-size:21px}
 }
 .planet.moon{fill:#fff6dc;r:6px;filter:drop-shadow(0 0 6px rgba(255,246,220,.7))}
+.planet.sun{fill:#ffd35c;r:9px;filter:drop-shadow(0 0 10px rgba(255,200,80,.9))}

@@ -51,9 +51,14 @@
 
     /* ---------- the moon and the planets that were up ---------- */
     const bodyAt = b => { const e = A.Equator(b, time, obs, true, true), h = A.Horizon(time, obs, e.ra, e.dec, "normal"); return [h.azimuth, h.altitude]; };
+    const sunPos = bodyAt(A.Body.Sun), day = sunPos[1] > -6, when0 = day ? "day" : "night";   // born in daylight: "the day the world got you"
+    const apart = (p, q) => Math.acos(Math.min(1, Math.sin(p[1] * rad) * Math.sin(q[1] * rad) + Math.cos(p[1] * rad) * Math.cos(q[1] * rad) * Math.cos((p[0] - q[0]) * rad))) / rad;
     [["Venus", "venus"], ["Mars", "mars"], ["Jupiter", "jupiter"], ["Saturn", "saturn"], ["Mercury", "mercury"]].forEach(([name, cls]) => {
-        const p = bodyAt(A.Body[name]); if (p[1] > 2) S.labels.push({ text: name, at: p, planet: cls });
+        const p = bodyAt(A.Body[name]);
+        if (p[1] > 2 && !(sunPos[1] > 0 && apart(p, sunPos) < 45)) S.labels.push({ text: name, at: p, planet: cls });   // by day, the ones near the sun are lost in its glare
     });
+    const sunOverhead = sunPos[1] > 75;                         // the sun almost straight up: it gets the "right above you" label
+    if (sunPos[1] > 0) S.labels.push({ text: sunOverhead ? "" : "the Sun", at: sunPos, planet: "sun" });
     const moonPos = bodyAt(A.Body.Moon), illum = A.Illumination(A.Body.Moon, time), lit = Math.round(illum.phase_fraction * 100), waning = A.MoonPhase(time) > 180;
     if (moonPos[1] > 0) S.labels.push({ text: "the Moon", at: moonPos, planet: "moon" });
 
@@ -89,17 +94,21 @@
 
     /* ---------- draw it ---------- */
     const svg = $("#bsChart"), card = $("#bsCard"), p2 = n => String(n).padStart(2, "0"), date = `${p2(d)}.${p2(mo + 1)}.${y}`;
-    svg.innerHTML = skyChartSVG(S, "bs", "right above you", extra);
+    svg.innerHTML = skyChartSVG(S, "bs", sunOverhead ? "the sun, right above you" : "right above you", extra);
     svg.setAttribute("aria-label", `a star chart: the sky over ${place} on ${date}${tm ? " at " + B.time : ""}${best ? `, with her star, ${best.name}, circled` : ""}`);
     $("#bsWhen").innerHTML = `<span class="nw">${esc(place)} · ${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}</span> · <span class="nw">${tm ? esc(`${p2(hh)}:${p2(mi)} · `) : ""}${date}</span>`;
-    $("#bsNote").textContent = `the real sky over ${place} the night you were born`;
+    $("#bsNote").textContent = `the real sky over ${place} the moment you were born`;
+    $("#bsTitle").textContent = `the ${when0} the world got you`;
+    $("#bsCap").textContent = `the ${when0} the world got you ♡`;
 
     /* ---------- the notes beside it ---------- */
     const notes = [];
+    if (day) notes.push(`<div class="sky-note"><div class="m m-note torn">you came in the middle of the day, so the sunlight hid them. but every one of these stars was right there above you, watching</div>${SKY_ARROW}</div>`);
     if (best) {
         const left = new Date(Date.now() - best.ly * YEAR), leftYear = left.getFullYear();
         const gap = best.ly - age;                                 // + = its light left before she was born
-        const mo2 = Math.round(Math.abs(gap) * 12), span = mo2 < 12 ? `${mo2} ${mo2 === 1 ? "month" : "months"}` : `about ${Math.round(Math.abs(gap))} ${Math.round(Math.abs(gap)) === 1 ? "year" : "years"}`;
+        const mo2 = Math.round(Math.abs(gap) * 12), yr = Math.round(Math.abs(gap) * 2) / 2, whole = Math.floor(yr), half = yr % 1 ? " and a half" : "";
+        const span = mo2 < 12 ? `${mo2} ${mo2 === 1 ? "month" : "months"}` : whole === 1 ? `a year${half}` : `${whole}${half} years`;
         const when = Math.abs(gap) < .5 ? (leftYear === y ? "the year you were born" : "right around when you were born")
             : gap > 0 ? `${span} before you were born, as if it knew you were coming`
                 : mo2 < 12 ? `when you were a tiny baby, only ${span} old` : `when you were just a little one, ${span} old`;
@@ -107,10 +116,10 @@
         const kind = best.mag < 1.5 ? "one of the brightest stars in the sky" : best.mag < 3.5 ? "a star" : "a small, quiet star";
         notes.push(`<div class="sky-note"><div class="m m-note torn star-note"><span class="hs-icon" aria-hidden="true">✦</span><span><b>${esc(best.name)}</b>, ${kind}${best.mag < 1.5 ? "," : ""} in ${esc(best.con)}. it's ${best.ly} light years away, so the light you see from it tonight left it in ${leftYear}, ${when}. it's been travelling ${gap < -.5 ? "almost " : ""}your whole life to reach you${seen}.</span></div>${SKY_ARROW}</div>`);
     }
-    const moonText = moonPos[1] > 0 ? (lit >= 99 ? `a full moon was out that night, ${lit}% lit` : lit >= 90 ? `the moon was out that night, almost full: ${lit}% lit` : `the moon was out that night: ${waning ? "waning" : "waxing"}, ${lit}% lit`)
-        : `the moon was below the horizon that night (${waning ? "waning" : "waxing"}, ${lit}% lit). the stars had the sky to themselves`;
+    const moonText = moonPos[1] > 0 ? (lit >= 99 ? `a full moon was up ${day ? "too" : "that night"}, ${lit}% lit` : lit >= 90 ? `the moon was up ${day ? "too" : "that night"}, almost full: ${lit}% lit` : `the moon was up ${day ? "too" : "that night"}: ${waning ? "waning" : "waxing"}, ${lit}% lit`)
+        : (day ? `the moon was below the horizon (${waning ? "waning" : "waxing"}, ${lit}% lit). the sun had the sky to itself` : `the moon was below the horizon that night (${waning ? "waning" : "waxing"}, ${lit}% lit). the stars had the sky to themselves`);
     notes.push(`<div class="sky-note"><div class="m m-note torn moon-note">${skyMoonSVG(lit, waning)}<span>${moonText}</span></div>${SKY_ARROW}</div>`);
-    if (active.length) notes.push(`<div class="sky-note"><div class="m m-note torn">the ${esc(active[0].name)} meteor shower was going on the night you were born. shooting stars, right on time</div>${SKY_ARROW}</div>`);
+    if (active.length) notes.push(`<div class="sky-note"><div class="m m-note torn">the ${esc(active[0].name)} meteor shower was going on the ${when0} you were born. shooting stars, right on time</div>${SKY_ARROW}</div>`);
     (Array.isArray(B.notes) ? B.notes : []).filter(Boolean).forEach(t => notes.push(`<div class="sky-note"><div class="m m-note torn">${esc(t)}</div>${SKY_ARROW}</div>`));
     $("#bsNotes").innerHTML = notes.slice(0, 4).join("");
 
