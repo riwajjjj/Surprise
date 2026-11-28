@@ -100,8 +100,8 @@ window.CONFIG = {
     ],
     // OUR JUKEBOX: a little TV that plays any song right on the site, and an envelope she uses to ask you for songs. null = off.
     jukebox: {
-        youtubeKey: "",                  // lets her TYPE song names on the TV (free, from Google). "" = she can still paste YouTube links
-        requestKey: "",                  // a Web3Forms access key: her song requests get emailed to you (free, from web3forms.com)
+        youtubeKey: "AIzaSyCc2HQfdVRaCq2GAu30iUPDyBitAYvLz1g",                  // lets her TYPE song names on the TV (free, from Google). "" = she can still paste YouTube links
+        requestKey: "158d509a-7063-44bd-b81e-07679f413469",                  // a Web3Forms access key: her song requests get emailed to you (free, from web3forms.com)
     },
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
