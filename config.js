@@ -93,7 +93,7 @@ window.CONFIG = {
         { src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift" },
         { src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift" },
         { src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido" },
-        { src: "audio/Young And Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey" },
+        { src: "audio/Young And Beautiful.mp3", title: "Young And Beautiful", artist: "Lana Del Rey" },
         { src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish" },
         { src: "audio/WILDFLOWER.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
     ],
