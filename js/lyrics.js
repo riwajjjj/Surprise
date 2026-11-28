@@ -43,8 +43,8 @@
     const mainArtist = s => String(s || "").split(/\s+(?:ft\.?|feat\.?|featuring|&|x|with)\s+|,/i)[0].trim();
     // saved per song AND per chosen version, so changing lyricsId in config.js always loads fresh words
     // ("lyr2:" = everything saved by older versions of this file is ignored)
-    const key = t => `lyr2:${t.src}|${t.lyricsId || ""}`, offKey = t => "lyrOff2:" + t.src;
-    try { Object.keys(localStorage).filter(k => /^lyr(:|Off:|Pick:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // tidy away the old ones
+    const key = t => `lyr2:${t.src}|${t.lyricsId || ""}`, offKey = t => "lyrOff3:" + t.src;
+    try { Object.keys(localStorage).filter(k => /^lyr(:|Off:|Off2:|Pick:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // tidy away the old ones
     const cacheGet = t => { try { return JSON.parse(localStorage.getItem(key(t)) || "null"); } catch (e) { return null; } };
     const cacheSet = (t, v) => { try { localStorage.setItem(key(t), JSON.stringify(v)); } catch (e) {} };
     const durationOf = () => new Promise(ok => {
