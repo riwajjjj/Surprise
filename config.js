@@ -95,7 +95,7 @@ window.CONFIG = {
         { src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido" },
         { src: "audio/Young and Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey" },
         { src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish" },
-        { src: "audio/Wildflower.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
+        { src: "audio/WILDFLOWER.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
     ],
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
