@@ -179,7 +179,7 @@
                 })
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok || data.success === false) throw new Error(data.message || "failed");
+            if (!res.ok || data.success === false) throw new Error(data.message || `web3forms said ${res.status}`);
             const l = load(); l.push({ song, at: Date.now() }); save(l); list();
             env.classList.remove("sent"); void env.offsetWidth; env.classList.add("sent");
             say(rStatus, "request sent ♡ watch the mixtape");
@@ -187,7 +187,8 @@
             return true;
         } catch (e) {
             console.warn("song request failed:", e.message);
-            say(rStatus, "the envelope got lost 😞 check your internet and try again?");
+            // show Web3Forms' own reason underneath, small, so a wrong setting is easy to spot
+            rStatus.innerHTML = `the envelope got lost 😞 try again?<span class="req-why">${esc(e.message === "Failed to fetch" ? "no internet connection" : e.message)}</span>`;
             return false;
         } finally { sending = false; rSend.disabled = false; }
     }

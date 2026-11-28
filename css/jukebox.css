@@ -110,3 +110,4 @@ repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.18) 0 1px,transpar
 }
 @media (prefers-reduced-motion:reduce){.tv-static,.tv.on .tv-ant,.tv.tuning .tv-tune{animation:none}}
 .tv-alt[hidden]{display:none}
+.req-why{display:block;margin-top:4px;font-family:var(--f-type),monospace;font-size:11px;line-height:1.3;color:var(--soft)}
