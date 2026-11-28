@@ -37,13 +37,15 @@
     // load YouTube's player only the first time she uses the TV
     function loadYT() {
         if (ready) return ready;
-        ready = new Promise(ok => {
+        ready = new Promise((ok, no) => {
+            if (window.YT && window.YT.Player) return ok();
             const prev = window.onYouTubeIframeAPIReady;
             window.onYouTubeIframeAPIReady = () => { if (prev) prev(); ok(); };
             const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true;
-            s.onerror = () => { say(status, "the tv can't reach youtube right now. try again in a bit?"); ready = null; };
+            s.onerror = () => { s.remove(); no(new Error("offline")); };
+            setTimeout(() => no(new Error("offline")), 15000);       // never hang: give up after 15 seconds
             document.head.appendChild(s);
-        }).then(() => new Promise(ok => {
+        }).catch(err => { ready = null; throw err; }).then(() => new Promise(ok => {
             const mount = document.createElement("div"); screen.querySelector(".tv-glass").appendChild(mount);
             player = new YT.Player(mount, {
                 width: "100%", height: "100%",
@@ -60,6 +62,7 @@
         tv.classList.toggle("on", e.data === S.PLAYING || e.data === S.BUFFERING);
         if (e.data === S.PLAYING) {
             if (typeof mix !== "undefined" && mix) mix.duck(true, tvAsOther);
+            document.dispatchEvent(new Event("tvplaying"));           // the mixtape's lyrics sheet steps aside (nothing may cover YouTube's player)
             const d = player.getVideoData && player.getVideoData();
             if (current && d && d.title && !current.title) current.title = d.title;   // a pasted link: now we know its name
             showNow();
@@ -83,7 +86,8 @@
     async function play(r) {
         current = r; tv.classList.add("tuning");
         alts.querySelectorAll(".tv-alt").forEach(b => { b.hidden = b.dataset.id === r.id; });
-        await loadYT();
+        try { await loadYT(); }
+        catch (e) { tv.classList.remove("tuning"); say(status, "the tv can't reach youtube right now. check the internet and try again?"); return; }
         tv.classList.remove("tuning"); tv.classList.add("has-video");
         player.loadVideoById(r.id);
         showNow();
@@ -96,7 +100,9 @@
         const url = "https://www.googleapis.com/youtube/v3/search?" + new URLSearchParams({
             part: "snippet", type: "video", videoEmbeddable: "true", videoCategoryId: "10", maxResults: "6", safeSearch: "moderate", q, key: ytKey
         });
-        const res = await fetch(url), data = await res.json();
+        let res;
+        try { res = await fetch(url); } catch (e) { throw new Error("offline"); }
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             const why = (data.error && data.error.errors && data.error.errors[0] && data.error.errors[0].reason) || "";
             console.warn("YouTube search failed:", data.error && data.error.message);
@@ -131,7 +137,9 @@
             showAlts(); play(results[0]);
         } catch (err) {
             tv.classList.remove("tuning");
-            say(status, err.message === "quota" ? "the tv has played too much today 😴 it'll be back tomorrow (you can still paste a youtube link)" : "the tv's antenna is broken (the youtube key in config.js isn't working)");
+            say(status, err.message === "quota" ? "the tv has played too much today 😴 it'll be back tomorrow (you can still paste a youtube link)"
+                : err.message === "offline" ? "the tv can't reach youtube right now. check the internet and try again?"
+                    : "the tv's antenna is broken (the youtube key in config.js isn't working)");
         }
     });
 

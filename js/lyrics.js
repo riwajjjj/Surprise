@@ -36,8 +36,12 @@
         document.documentElement.classList.toggle("lyrics-big", v); setTimeout(() => tick(true), 360); };
     bigBtn.addEventListener("click", () => setBig(!sheet.classList.contains("big")));
     sheet.querySelector(".ly-close").addEventListener("click", () => setOpen(false));
-    document.addEventListener("keydown", e => { if (e.key !== "Escape" || !open) return; if (sheet.classList.contains("big")) setBig(false); else setOpen(false); });
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Escape" || !open || document.querySelector("dialog[open]")) return;   // Esc on an open letter or photo closes only that
+        if (sheet.classList.contains("big")) setBig(false); else setOpen(false);
+    });
     document.addEventListener("mixtrack", e => { if (open) show(e.detail); else track = null; });
+    document.addEventListener("tvplaying", () => { if (open) setOpen(false); });   // the little TV started: its lyrics aren't ours, and nothing may cover its screen
 
     /* ---------- finding the words ---------- */
     const mainArtist = s => String(s || "").split(/\s+(?:ft\.?|feat\.?|featuring|&|x|with)\s+|,/i)[0].trim();

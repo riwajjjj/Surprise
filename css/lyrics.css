@@ -24,7 +24,7 @@
 .ly-pad{height:38%}
 .ly-line{position:relative;width:fit-content;max-width:100%;margin:0;padding:5px 0;font-family:var(--f-hand),cursive;font-size:25px;line-height:1.15;color:rgba(43,34,30,.82);
     transform-origin:left center;transition:color .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;text-wrap:pretty}
-.synced .ly-line{cursor:pointer;opacity:calc(1 - var(--d,0) * .13);filter:blur(calc(var(--d,0) * .16px))}   /* soft focus: further lines fade */
+.synced .ly-line{max-width:calc(100% / 1.12);cursor:pointer;opacity:calc(1 - var(--d,0) * .13);filter:blur(calc(var(--d,0) * .16px))}   /* soft focus: further lines fade */
 .synced .ly-line.past{opacity:calc(.5 - var(--d,0) * .07)}
 .synced .ly-line:hover{opacity:1;filter:none}
 .synced .ly-line:hover .ly-w{color:var(--cherry)}
