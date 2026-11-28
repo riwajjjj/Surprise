@@ -5,6 +5,7 @@
    Per song in config.js you can add:
      lyricsOffset: 1.5    the words are early/late on your downloaded version? shift them (seconds; + = later)
      lyrics: false        never show lyrics for this song
+     lyricsId: 8202968    always use exactly this LRCLIB version (the automatic pick can be a badly timed upload)
    She can also nudge the timing herself with the « » buttons; it's remembered per song on her phone. */
 
 (() => {
@@ -13,6 +14,8 @@
     const a = mix.audio, body = sheet.querySelector(".ly-body"), titleEl = sheet.querySelector(".ly-title"), artistEl = sheet.querySelector(".ly-artist"),
         tagEl = sheet.querySelector(".ly-tag"), offEl = sheet.querySelector(".ly-off"), nudge = sheet.querySelector(".ly-nudge");
     const API = "https://lrclib.net/api";
+    // never wait forever: give up after 10 seconds and say so
+    const fetch = (url, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return window.fetch(url, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
     let open = false, track = null, lines = [], synced = false, active = -1, userScrollUntil = 0, raf = 0, token = 0;
 
     /* ---------- open / close ---------- */
@@ -33,7 +36,10 @@
 
     /* ---------- finding the words ---------- */
     const mainArtist = s => String(s || "").split(/\s+(?:ft\.?|feat\.?|featuring|&|x|with)\s+|,/i)[0].trim();
-    const key = t => "lyr:" + t.src, offKey = t => "lyrOff:" + t.src;
+    // saved per song AND per chosen version, so changing lyricsId in config.js always loads fresh words
+    // ("lyr2:" = everything saved by older versions of this file is ignored)
+    const key = t => `lyr2:${t.src}|${t.lyricsId || ""}`, offKey = t => "lyrOff2:" + t.src;
+    try { Object.keys(localStorage).filter(k => /^lyr(:|Off:|Pick:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // tidy away the old ones
     const cacheGet = t => { try { return JSON.parse(localStorage.getItem(key(t)) || "null"); } catch (e) { return null; } };
     const cacheSet = (t, v) => { try { localStorage.setItem(key(t), JSON.stringify(v)); } catch (e) {} };
     const durationOf = () => new Promise(ok => {
@@ -43,9 +49,15 @@
     });
     async function fetchLyrics(t) {
         const hit = cacheGet(t); if (hit) return hit;
+        // a version chosen in config.js (lyricsId)
+        const pinned = +t.lyricsId || 0;
+        if (pinned) {
+            const r = await fetch(`${API}/get/${pinned}`);
+            if (r.ok) { const j = await r.json(); const v = { synced: j.syncedLyrics || "", plain: j.plainLyrics || "", instrumental: !!j.instrumental, len: j.duration || 0, id: j.id, pinned: true }; cacheSet(t, v); return v; }
+        }
         const track_name = t.title || String(t.src).split("/").pop().replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), artist_name = mainArtist(t.artist);
         const dur = Math.round(await durationOf());
-        const pick = r => r && { synced: r.syncedLyrics || "", plain: r.plainLyrics || "", instrumental: !!r.instrumental, len: r.duration || 0 };
+        const pick = r => r && { synced: r.syncedLyrics || "", plain: r.plainLyrics || "", instrumental: !!r.instrumental, len: r.duration || 0, id: r.id };
         // 1. the exact match (title + artist + length within ±2 seconds)
         const p = new URLSearchParams({ track_name, artist_name }); if (dur) p.set("duration", dur);
         let res = await fetch(`${API}/get?${p}`);
@@ -92,8 +104,8 @@
         if (v.instrumental) return message("no words, just music ♪", "");
         // timed lyrics from a version of a different length (a live or extended cut) would drift: show the plain words instead
         const len = isFinite(a.duration) ? a.duration : 0;
-        if (v.synced && v.len && len && Math.abs(v.len - len) > 8) v = { ...v, synced: "" };
-        if (v.synced && v.len && !len) a.addEventListener("loadedmetadata", () => {          // didn't know the length yet: check again once it loads
+        if (v.synced && v.len && len && !v.pinned && Math.abs(v.len - len) > 8) v = { ...v, synced: "" };
+        if (v.synced && v.len && !len && !v.pinned) a.addEventListener("loadedmetadata", () => {          // didn't know the length yet: check again once it loads
             if (track === t && isFinite(a.duration) && Math.abs(v.len - a.duration) > 8) { try { localStorage.removeItem(key(t)); } catch (e) {} track = null; show(t); }
         }, { once: true });
         lines = []; synced = false;                                 // start clean: never keep the last song's words

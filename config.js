@@ -83,12 +83,13 @@ window.CONFIG = {
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
+    // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.
     playlist: [
         { src: "audio/Love-Story.mp3", title: "Love Story", artist: "Taylor Swift" },
-        { src: "audio/Blank-Space.mp3", title: "Blank Space", artist: "Taylor Swift" },
+        { src: "audio/Blank-Space.mp3", title: "Blank Space", artist: "Taylor Swift", lyricsId: 8202968, lyricsOffset: 0.2 },
         { src: "audio/Putali.mp3", title: "Putali", artist: "The Elements" },
-        { src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem" },
-        { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams" },
+        { src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem", lyricsId: 27779, lyricsOffset: 0.8 },
+        { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams", lyricsId: 23058160, lyricsOffset: 6.2 },
         { src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift" },
         { src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift" },
         { src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift" },
@@ -99,8 +100,8 @@ window.CONFIG = {
     ],
     // OUR JUKEBOX: a little TV that plays any song right on the site, and an envelope she uses to ask you for songs. null = off.
     jukebox: {
-        youtubeKey: "AIzaSyCc2HQfdVRaCq2GAu30iUPDyBitAYvLz1g",                  // lets her TYPE song names on the TV (free, from Google). "" = she can still paste YouTube links
-        requestKey: "158d509a-7063-44bd-b81e-07679f413469",                  // a Web3Forms access key: her song requests get emailed to you (free, from web3forms.com)
+        youtubeKey: "",                  // lets her TYPE song names on the TV (free, from Google). "" = she can still paste YouTube links
+        requestKey: "",                  // a Web3Forms access key: her song requests get emailed to you (free, from web3forms.com)
     },
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
@@ -217,6 +218,6 @@ window.CONFIG = {
     },
 
     // a sealed envelope at the very end that only opens on a date. null = off.
-    // To turn it onn: sealedLetter: { opensOn: "07.10.2027", title: "our first year", body: "..." }
+    // To turn it on: sealedLetter: { opensOn: "07.10.2027", title: "our first year", body: "..." }
     sealedLetter: null
 };
