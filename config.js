@@ -93,10 +93,15 @@ window.CONFIG = {
         { src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift" },
         { src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift" },
         { src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido" },
-        { src: "audio/Young And Beautiful.mp3", title: "Young And Beautiful", artist: "Lana Del Rey" },
+        { src: "audio/Young And Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey" },
         { src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish" },
         { src: "audio/WILDFLOWER.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
     ],
+    // OUR JUKEBOX: a little TV that plays any song right on the site, and an envelope she uses to ask you for songs. null = off.
+    jukebox: {
+        youtubeKey: "AIzaSyCc2HQfdVRaCq2GAu30iUPDyBitAYvLz1g",                  // lets her TYPE song names on the TV (free, from Google). "" = she can still paste YouTube links
+        requestKey: "158d509a-7063-44bd-b81e-07679f413469",                  // a Web3Forms access key: her song requests get emailed to you (free, from web3forms.com)
+    },
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
     musicVolume: 0.8,                     // 0 to 1

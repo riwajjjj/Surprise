@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="css/scrapbook.css">
     <link rel="stylesheet" href="css/sky.css">
     <link rel="stylesheet" href="css/birthsky.css">
+    <link rel="stylesheet" href="css/jukebox.css">
     <link rel="stylesheet" href="css/film.css">
     <link rel="stylesheet" href="css/reasons.css">
     <link rel="stylesheet" href="css/garden.css">
@@ -243,6 +244,58 @@
         <div class="envelopes" id="envelopes"></div>
     </section>
 
+    <!-- ============ OUR JUKEBOX: a little TV that plays any song right here, and an envelope to ask for songs in the mixtape (config.js → jukebox) ============ -->
+    <section id="jukebox" class="band linen" hidden>
+        <div class="sec-title">
+            <span class="label-tape">our jukebox</span>
+            <span class="hand note">play anything you want, or ask me to put it in our mixtape ♡</span>
+        </div>
+        <div class="jb-wrap">
+            <!-- the little TV. YouTube's player sits inside the screen; nothing is ever drawn on top of it -->
+            <div class="jb-tv">
+                <div class="tv" id="tv">
+                    <svg class="tv-ant" viewBox="0 0 120 60" aria-hidden="true"><path d="M60 56 26 6"/><path d="M60 56 96 10"/><circle cx="26" cy="6" r="4"/><circle cx="96" cy="10" r="4"/></svg>
+                    <div class="tv-body">
+                        <div class="tv-screen" id="tvScreen">
+                            <div class="tv-glass"></div>
+                            <div class="tv-idle" aria-hidden="true"><span class="tv-static"></span><span class="hand tv-tune">tune in ♡</span></div>
+                        </div>
+                        <div class="tv-side" aria-hidden="true"><span class="knob"></span><span class="knob k2"></span><span class="grille"></span></div>
+                    </div>
+                    <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
+                </div>
+                <form class="tv-form" id="tvForm" autocomplete="off">
+                    <input class="tv-input" id="tvInput" type="text" enterkeyhint="search" aria-label="A song to play on the little TV">
+                    <button class="tv-go" type="submit">play ▸</button>
+                </form>
+                <p class="hand tv-status" id="tvStatus" aria-live="polite"></p>
+                <div class="tv-now" id="tvNow" hidden>
+                    <span class="tv-sticker">now playing ♡</span>
+                    <span class="tv-now-title" id="tvNowTitle"></span>
+                    <button class="tv-add" id="tvAdd" type="button" hidden>add this to our mixtape ♡</button>
+                </div>
+                <div class="tv-alts" id="tvAlts" hidden></div>
+            </div>
+
+            <!-- the request envelope: emailed to you -->
+            <div class="jb-req">
+                <div class="req-env" id="reqEnv">
+                    <span class="washi" style="--wash:var(--butter);top:-12px;left:calc(50% - 48px);transform:rotate(-3deg)"></span>
+                    <form class="req-form" id="reqForm" autocomplete="off">
+                        <p class="type tiny req-kick">a request for our mixtape</p>
+                        <h3 class="hand req-h">which song should i add?</h3>
+                        <label class="req-line"><span class="type tiny">song</span><input id="reqSong" type="text" maxlength="120" placeholder="song name + artist" required></label>
+                        <label class="req-line"><span class="type tiny">a note for me</span><input id="reqNote" type="text" maxlength="200" placeholder="(optional) why this one?"></label>
+                        <button class="req-send" id="reqSend" type="submit">seal &amp; send ♡</button>
+                        <p class="hand req-status" id="reqStatus" aria-live="polite"></p>
+                    </form>
+                    <svg class="req-seal" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24"/><path d="M30 41C22 35 17 31 17 25.5 17 21.5 20 19 23.4 19 26 19 28.3 20.5 30 23 31.7 20.5 34 19 36.6 19 40 19 43 21.5 43 25.5 43 31 38 35 30 41Z"/></svg>
+                </div>
+                <ul class="req-list" id="reqList" hidden></ul>
+            </div>
+        </div>
+    </section>
+
     <!-- ============ SOMEDAY ============ -->
     <section id="someday">
         <div class="notebook-wrap">
@@ -334,6 +387,7 @@
             <button class="dk next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6v12"/><path d="M6 6.5l8.5 5.5L6 17.5z"/></svg></button>
         </div>
         <div class="deck-prog"><span class="t-cur">0:00</span><input class="deck-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Song position"><span class="t-dur">0:00</span></div>
+        <button class="deck-req" aria-label="Request a song">♡+</button>
         <button class="deck-min" aria-label="Make the player smaller">–</button>
     </div>
 </div>
@@ -350,6 +404,7 @@
 <!-- one script per part of the page; core.js first, the rest in page order -->
 <script src="js/core.js"></script>
 <script src="js/music.js"></script>
+<script src="js/jukebox.js"></script>
 <script src="js/opening.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/scrapbook.js"></script>
