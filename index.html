@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="css/sky.css">
     <link rel="stylesheet" href="css/birthsky.css">
     <link rel="stylesheet" href="css/jukebox.css">
+    <link rel="stylesheet" href="css/lyrics.css">
     <link rel="stylesheet" href="css/film.css">
     <link rel="stylesheet" href="css/reasons.css">
     <link rel="stylesheet" href="css/garden.css">
@@ -387,8 +388,26 @@
             <button class="dk next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6v12"/><path d="M6 6.5l8.5 5.5L6 17.5z"/></svg></button>
         </div>
         <div class="deck-prog"><span class="t-cur">0:00</span><input class="deck-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Song position"><span class="t-dur">0:00</span></div>
+        <button class="deck-lyr" aria-label="Lyrics" aria-expanded="false" aria-controls="lyrics">lyrics</button>
         <button class="deck-req" aria-label="Request a song">♡+</button>
         <button class="deck-min" aria-label="Make the player smaller">–</button>
+    </div>
+</div>
+
+<!-- the lyrics sheet for the mixtape (js/lyrics.js); the words load live from lrclib.net -->
+<div class="lyrics" id="lyrics" hidden role="dialog" aria-label="Lyrics">
+    <span class="washi lyrics-tape" aria-hidden="true"></span>
+    <div class="ly-paper">
+        <div class="ly-head">
+            <div class="ly-names"><span class="ly-title"></span><span class="ly-artist"></span></div>
+            <button class="ly-close" aria-label="Close the lyrics">×</button>
+        </div>
+        <div class="ly-body" tabindex="0"></div>
+        <div class="ly-foot">
+            <span class="type tiny ly-tag"></span>
+            <span class="ly-nudge" hidden><button data-d="-0.5" aria-label="Words half a second sooner">«</button><span class="type tiny ly-off"></span><button data-d="0.5" aria-label="Words half a second later">»</button></span>
+            <a class="type tiny ly-credit" href="https://lrclib.net" target="_blank" rel="noopener">lyrics: lrclib</a>
+        </div>
     </div>
 </div>
 
@@ -405,6 +424,7 @@
 <script src="js/core.js"></script>
 <script src="js/music.js"></script>
 <script src="js/jukebox.js"></script>
+<script src="js/lyrics.js"></script>
 <script src="js/opening.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/scrapbook.js"></script>

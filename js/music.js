@@ -141,6 +141,7 @@ const mix = (() => {
         artistEl.textContent = [t.artist, TRACKS.length > 1 ? `${i + 1} / ${TRACKS.length}` : ""].filter(Boolean).join("  ·  ");
         deck.style.setProperty("--p", 0); seek.value = 0; seek.style.setProperty("--pp", "0%");
         curEl.textContent = "0:00"; durEl.textContent = "0:00"; lastSec = -1;
+        document.dispatchEvent(new CustomEvent("mixtrack", { detail: t }));   // the lyrics panel listens for this
         if ("mediaSession" in navigator && window.MediaMetadata) {
             try { navigator.mediaSession.metadata = new MediaMetadata({ title: name(t), artist: t.artist || "", album: C.mixtapeTitle || "a mixtape" }); } catch (e) {}
         }
@@ -217,6 +218,9 @@ const mix = (() => {
     hero.querySelector("#songTitle").textContent = C.mixtapeTitle || (TRACKS.length > 1 ? "a mixtape for you" : name(TRACKS[0]));
     load(0, false);
     return {
+        audio: a,                                                    // for the lyrics panel
+        current: () => TRACKS[i],
+        play: () => play(),
         start() { if (C.autoplayMusic !== false) play(true); },          // called from her tap on the cover
         reveal() { setSmall(small); deck.hidden = false; document.documentElement.classList.add("has-deck"); requestAnimationFrame(() => deck.classList.add("in")); },
         // another sound (the voice memo) is playing: step aside, then come back
