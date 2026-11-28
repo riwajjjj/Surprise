@@ -88,7 +88,8 @@ window.CONFIG = {
         { src: "audio/Blank-Space.mp3", title: "Blank Space", artist: "Taylor Swift" },
         { src: "audio/Putali.mp3", title: "Putali", artist: "The Elements" },
         { src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem" },
-        { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams" }
+        { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams" },
+        { src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift" }
     ],
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
