@@ -100,6 +100,7 @@ window.CONFIG = {
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
     musicVolume: 0.8,                     // 0 to 1
+    shuffleMusic: true,                  // true = Love Story first, then the rest shuffled
 
     bgMusic: true,                       // soft generated music, used only if the playlist above is empty (false = off)
     bgVolume: 0.5,                       // background music volume, 0 to 1
