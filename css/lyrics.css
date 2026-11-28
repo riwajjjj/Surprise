@@ -11,24 +11,43 @@
     background-attachment:local;box-shadow:0 1px 2px rgba(0,0,0,.18),0 26px 40px -18px rgba(40,25,15,.55);border-radius:2px}
 .ly-paper::before{content:"";position:absolute;top:0;bottom:0;left:34px;width:1.5px;background:rgba(190,70,80,.35);pointer-events:none}   /* the red margin line */
 .ly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:20px 16px 8px 48px;border-bottom:1px dashed rgba(60,40,25,.18)}
-.ly-names{display:grid;min-width:0}
+.ly-names{display:grid;min-width:0;flex:1}
+.ly-big{font-size:17px!important}
 .ly-title{font-family:var(--f-hand),cursive;font-size:27px;line-height:1;color:var(--cherry);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ly-artist{font-family:var(--f-type),monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
-.ly-close{flex:none;width:30px;height:30px;border-radius:50%;font-size:22px;line-height:1;color:var(--soft)}
-.ly-close:hover{color:var(--cherry);background:rgba(138,28,46,.07)}
+.ly-big,.ly-close{flex:none;width:30px;height:30px;border-radius:50%;font-size:22px;line-height:1;color:var(--soft)}
+.ly-big:hover,.ly-close:hover{color:var(--cherry);background:rgba(138,28,46,.07)}
 
 .ly-body{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 0 48px;scrollbar-width:thin;scrollbar-color:rgba(60,40,25,.25) transparent;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
 .ly-body:focus{outline:none}
 .ly-pad{height:38%}
-.ly-line{margin:0;padding:5px 0;font-family:var(--f-hand),cursive;font-size:25px;line-height:1.15;color:rgba(43,34,30,.82);
-    transform-origin:left center;transition:color .35s ease,transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s ease;text-wrap:pretty}
-.synced .ly-line{cursor:pointer}
-.synced .ly-line:hover{color:var(--cherry)}
-.ly-line.past{opacity:.38}
-.ly-line.now{color:var(--cherry);transform:scale(1.12);opacity:1}
-.ly-line.now::before{content:"♡";position:absolute;margin-left:-26px;font-size:18px;line-height:1.6;color:var(--cherry)}
-.ly-line.gap{min-height:1em;color:rgba(43,34,30,.4)}
+.ly-line{position:relative;width:fit-content;max-width:100%;margin:0;padding:5px 0;font-family:var(--f-hand),cursive;font-size:25px;line-height:1.15;color:rgba(43,34,30,.82);
+    transform-origin:left center;transition:color .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;text-wrap:pretty}
+.synced .ly-line{cursor:pointer;opacity:calc(1 - var(--d,0) * .13);filter:blur(calc(var(--d,0) * .16px))}   /* soft focus: further lines fade */
+.synced .ly-line.past{opacity:calc(.5 - var(--d,0) * .07)}
+.synced .ly-line:hover{opacity:1;filter:none}
+.synced .ly-line:hover .ly-w{color:var(--cherry)}
+/* the line being sung: bigger, sharp, inked in cherry from left to right, with a highlighter swipe behind it */
+.ly-line.now{transform:scale(1.12);opacity:1!important;filter:none!important}
+.ly-line.now .ly-w{color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(90deg,var(--cherry) calc(var(--p,0) * 100% - 2%),rgba(138,28,46,.42) calc(var(--p,0) * 100% + 6%));-webkit-box-decoration-break:slice;box-decoration-break:slice}
+/* the highlighter: a marker stroke UNDER the words, row by row, sweeping in from the left */
+.ly-hl{background-image:linear-gradient(transparent 52%,rgba(246,215,120,.72) 52%,rgba(246,215,120,.72) 90%,transparent 90%);background-repeat:no-repeat;background-size:0% 100%;
+    -webkit-box-decoration-break:slice;box-decoration-break:slice;transition:background-size .6s cubic-bezier(.3,.8,.3,1)}
+.ly-line.now .ly-hl{background-size:100% 100%}
+.ly-line.now::before{content:"♡";position:absolute;left:-24px;top:.42em;font-size:17px;line-height:1;color:var(--cherry);animation:lyBeat 1.1s ease-in-out infinite}
+@keyframes lyBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.ly-line.gap{min-height:.4em;padding:0}
+/* breathing dots: intros and instrumental breaks, filling up one by one until she sings again */
+.ly-line.dots{display:flex;gap:10px;padding:12px 0 12px 2px}
+.ly-line.dots i{width:11px;height:11px;border-radius:50%;background:rgba(138,28,46,.18);transition:background .3s}
+.ly-line.dots:not(.now){opacity:0;height:0;padding:0;overflow:hidden}   /* only there while it's happening */
+.ly-line.dots.now i{animation:lyBreathe 2.4s ease-in-out infinite}
+.ly-line.dots.now i:nth-child(1){background:linear-gradient(90deg,var(--cherry) calc(var(--p) * 300%),rgba(138,28,46,.18) 0)}
+.ly-line.dots.now i:nth-child(2){background:linear-gradient(90deg,var(--cherry) calc(var(--p) * 300% - 100%),rgba(138,28,46,.18) 0);animation-delay:.2s}
+.ly-line.dots.now i:nth-child(3){background:linear-gradient(90deg,var(--cherry) calc(var(--p) * 300% - 200%),rgba(138,28,46,.18) 0);animation-delay:.4s}
+@keyframes lyBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .ly-line.plain{cursor:default;font-size:24px}
 .lyrics:not(.synced) .ly-pad{height:16px}
 .ly-msg{margin:18% 0 6px;font-size:28px;line-height:1.1;color:var(--soft);text-align:center}
@@ -63,3 +82,17 @@
 }
 @media (max-width:420px){ .deck-lyr{right:62px;top:6px;padding:0 6px} }
 @media (prefers-reduced-motion:reduce){ .ly-line{transition:none} .ly-line.now{transform:none} }
+
+
+/* ⤢ big mode: the whole screen for singing along */
+.lyrics.big{z-index:300;left:0;bottom:0;width:100vw;height:100vh;height:100dvh;transform:none;translate:0 0}
+.lyrics.big .lyrics-tape{display:none}
+.lyrics.big .ly-paper{height:100%;border-radius:0}
+.lyrics.big .ly-head,.lyrics.big .ly-body,.lyrics.big .ly-foot{width:min(820px,100%);margin-inline:auto;box-sizing:border-box}
+.lyrics.big .ly-paper::before{left:calc(50% - min(410px,50%) + 34px)}
+.lyrics.big .ly-title{font-size:clamp(30px,5vw,44px)}
+.lyrics.big .ly-line{font-size:clamp(30px,5.4vw,50px);padding:8px 0}
+.lyrics.big .ly-line.now::before{left:-34px;font-size:24px}
+.lyrics.big .ly-paper{background-image:var(--grain,none),repeating-linear-gradient(180deg,transparent 0 63px,rgba(70,110,160,.14) 63px 64px)}
+html.lyrics-big{overflow:hidden}
+@media (prefers-reduced-motion:reduce){ .ly-line.now::before,.ly-line.dots.now i{animation:none} .ly-hl{transition:none} .synced .ly-line{filter:none} }

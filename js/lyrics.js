@@ -27,11 +27,16 @@
         requestAnimationFrame(() => sheet.classList.toggle("in", v));
         btn.classList.toggle("on", v); btn.setAttribute("aria-expanded", String(v));
         document.documentElement.classList.toggle("lyrics-open", v);
-        if (v) { show(mix.current()); loop(); } else { cancelAnimationFrame(raf); setTimeout(() => { if (!open) sheet.hidden = true; }, 400); }
+        if (v) { show(mix.current()); loop(); } else { if (sheet.classList.contains("big")) setBig(false); cancelAnimationFrame(raf); setTimeout(() => { if (!open) sheet.hidden = true; }, 400); }
     }
     btn.addEventListener("click", () => setOpen(!open));
+    // ⤢ big mode: the whole screen, big handwriting, for singing along
+    const bigBtn = sheet.querySelector(".ly-big");
+    const setBig = v => { sheet.classList.toggle("big", v); bigBtn.textContent = v ? "⤡" : "⤢"; bigBtn.setAttribute("aria-label", v ? "Make the lyrics small again" : "Make the lyrics big");
+        document.documentElement.classList.toggle("lyrics-big", v); setTimeout(() => tick(true), 360); };
+    bigBtn.addEventListener("click", () => setBig(!sheet.classList.contains("big")));
     sheet.querySelector(".ly-close").addEventListener("click", () => setOpen(false));
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && open) setOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key !== "Escape" || !open) return; if (sheet.classList.contains("big")) setBig(false); else setOpen(false); });
     document.addEventListener("mixtrack", e => { if (open) show(e.detail); else track = null; });
 
     /* ---------- finding the words ---------- */
@@ -86,10 +91,26 @@
         return out.sort((p, q) => p.t - q.t);
     }
 
+    // when does each line end (for the karaoke ink), and where are the long quiet bits (for the breathing dots)?
+    function decorate(ls) {
+        const out = [], sung = ls.filter(l => l.text);
+        if (sung.length && sung[0].t > 5) out.push({ t: Math.min(1, sung[0].t / 4), dots: true, until: sung[0].t });   // the intro
+        ls.forEach((l, i) => {
+            const nx = ls[i + 1] ? ls[i + 1].t : l.t + 6;
+            if (!l.text) { if (nx - l.t > 4) out.push({ t: l.t, dots: true, until: nx }); return; }   // an empty line in the middle: a pause
+            l.end = Math.min(nx, l.t + Math.max(1.6, Math.min(6, l.text.length * .11)));          // a line takes ~0.11s a letter
+            out.push(l);
+            const nextSung = ls.slice(i + 1).find(x => x.text);
+            if (nextSung && nextSung.t - l.end > 6 && !(ls[i + 1] && !ls[i + 1].text && nextSung.t - ls[i + 1].t > 4))
+                out.push({ t: l.end + .4, dots: true, until: nextSung.t });                          // a long instrumental break
+        });
+        return out;
+    }
+
     /* ---------- drawing the sheet ---------- */
     const offset = () => { let o = +(track && track.lyricsOffset) || 0; try { o += +(localStorage.getItem(offKey(track)) || 0); } catch (e) {} return o; };
     function showOffset() { const o = offset(); offEl.textContent = Math.abs(o) < .05 ? "in sync" : `${o > 0 ? "+" : "−"}${Math.abs(o).toFixed(1)}s`; }
-    function message(t, small) { body.innerHTML = `<p class="ly-msg hand">${t}</p>${small ? `<p class="ly-msg-small type tiny">${small}</p>` : ""}`; lines = []; synced = false; nudge.hidden = true; tagEl.textContent = ""; }
+    function message(t, small) { body.innerHTML = `<p class="ly-msg hand">${t}</p>${small ? `<p class="ly-msg-small type tiny">${small}</p>` : ""}`; lines = []; els = []; synced = false; nudge.hidden = true; tagEl.textContent = ""; }
     async function show(t) {
         if (!t || t === track) return;
         track = t; active = -1; const my = ++token;
@@ -110,15 +131,18 @@
         }, { once: true });
         lines = []; synced = false;                                 // start clean: never keep the last song's words
         if (v.synced) {
-            lines = parseLRC(v.synced); synced = lines.length > 0;
+            lines = decorate(parseLRC(v.synced)); synced = lines.length > 0;
         }
         if (!synced) {
             if (!v.plain) return message("i couldn't find the words for this one 😞", "");
             lines = v.plain.split(/\r?\n/).map(text => ({ t: null, text: text.trim() }));
         }
         body.innerHTML = `<div class="ly-pad"></div>` + lines.map((l, k) =>
-            l.text ? `<p class="ly-line${synced ? "" : " plain"}" data-k="${k}">${esc(l.text)}</p>` : `<p class="ly-line gap" data-k="${k}" aria-hidden="true">${synced ? "♪" : ""}</p>`
+            l.dots ? `<p class="ly-line dots" data-k="${k}" aria-hidden="true"><i></i><i></i><i></i></p>`
+                : l.text ? `<p class="ly-line${synced ? "" : " plain"}" data-k="${k}"><span class="ly-hl"><span class="ly-w">${esc(l.text)}</span></span></p>`
+                    : `<p class="ly-line gap" data-k="${k}" aria-hidden="true"></p>`
         ).join("") + `<div class="ly-pad"></div>`;
+        els = [...body.querySelectorAll(".ly-line")];
         tagEl.textContent = synced ? "♪ in time with the song" : "the words";
         nudge.hidden = !synced; showOffset();
         sheet.classList.toggle("synced", synced);
@@ -131,19 +155,27 @@
         while (lo <= hi) { const mid = (lo + hi) >> 1; if (lines[mid].t <= time) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
         return ans;
     }
+    let els = [];
     function tick(jump) {
         if (!synced || !lines.length) return;
-        const k = lineAt(a.currentTime - offset() + .15);           // light it a hair early: that's how it feels on time
-        if (k === active && !jump) return;
-        const els = body.querySelectorAll(".ly-line");
-        if (active >= 0 && els[active]) els[active].classList.remove("now");
-        els.forEach((el, n) => el.classList.toggle("past", n < k));
-        active = k;
-        const el = els[k];
-        if (el) el.classList.add("now");
-        if (Date.now() > userScrollUntil) {
-            const target = el ? el.offsetTop - body.clientHeight * .38 : 0;
-            body.scrollTo({ top: Math.max(0, target), behavior: jump || reduceMotion ? "auto" : "smooth" });
+        const time = a.currentTime - offset() + .15;               // light it a hair early: that's how it feels on time
+        const k = lineAt(time);
+        if (k !== active || jump) {
+            if (active >= 0 && els[active]) els[active].classList.remove("now");
+            els.forEach((el, n) => { el.classList.toggle("past", n < k); el.style.setProperty("--d", Math.min(Math.abs(n - Math.max(k, 0)), 5)); });
+            active = k;
+            const el = els[k];
+            if (el) el.classList.add("now");
+            if (Date.now() > userScrollUntil) {
+                const target = el ? el.offsetTop - body.clientHeight * .38 : 0;
+                body.scrollTo({ top: Math.max(0, target), behavior: jump || reduceMotion ? "auto" : "smooth" });
+            }
+        }
+        // the ink: how far through this line (or this quiet bit) are we?
+        const l = lines[k], el = els[k];
+        if (l && el) {
+            const end = l.dots ? l.until : l.end || l.t + 3;
+            el.style.setProperty("--p", Math.max(0, Math.min(1, (time - l.t) / Math.max(.3, end - l.t))).toFixed(3));
         }
     }
     function loop() { cancelAnimationFrame(raf); const step = () => { if (!open) return; if (!a.paused) tick(); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
@@ -154,7 +186,7 @@
     body.addEventListener("click", e => {
         const el = e.target.closest(".ly-line"); if (!el || !synced) return;
         const l = lines[+el.dataset.k]; if (!l || l.t == null) return;
-        a.currentTime = Math.max(0, l.t + offset()); userScrollUntil = 0;
+        a.currentTime = Math.max(0, (l.dots ? l.until - 1 : l.t) + offset()); userScrollUntil = 0;
         if (a.paused) mix.play();
         tick(true);
     });
