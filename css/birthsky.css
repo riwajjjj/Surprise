@@ -1,5 +1,5 @@
 /* birthsky.css: "one lap around the sun" (the km counter under "that night") and
-   "the night the world got you" (the sky the night she was born, with her star circled).
+   "the day the world got you / me" (the sky the moment each of you was born, with your stars circled).
    The star chart itself reuses sky.css. */
 
 /* ---------- one lap around the sun ---------- */
@@ -27,14 +27,14 @@
 .lap-note{margin:10px 0 0;font-size:23px;line-height:1.12;color:var(--cherry);text-wrap:pretty}
 
 /* ---------- the night the world got you ---------- */
-#birthsky .sky-card{transform:rotate(1deg)}
-#birthsky .sky-wrap{grid-template-columns:minmax(0,290px) minmax(0,470px)}   /* mirrored: notes on the left this time */
-#birthsky .sky-notes{order:-1;justify-items:end}
-#birthsky .sky-arrow{left:auto;right:-66px;transform:scaleX(-1)}
-#birthsky .sky-note:nth-child(even) .sky-arrow{transform:scale(-1,-1)}
-#birthsky .sky-note:nth-child(2){margin-left:0;margin-right:26px}
-#birthsky .sky-note:nth-child(3){margin-left:0;margin-right:6px}
-#birthsky .sky-note:nth-child(4){margin-left:0;margin-right:20px}
+.bsky:not(.mine) .sky-card{transform:rotate(1deg)}
+.bsky:not(.mine) .sky-wrap{grid-template-columns:minmax(0,290px) minmax(0,470px)}   /* mirrored: notes on the left this time */
+.bsky:not(.mine) .sky-notes{order:-1;justify-items:end}
+.bsky:not(.mine) .sky-arrow{left:auto;right:-66px;transform:scaleX(-1)}
+.bsky:not(.mine) .sky-note:nth-child(even) .sky-arrow{transform:scale(-1,-1)}
+.bsky:not(.mine) .sky-note:nth-child(2){margin-left:0;margin-right:26px}
+.bsky:not(.mine) .sky-note:nth-child(3){margin-left:0;margin-right:6px}
+.bsky:not(.mine) .sky-note:nth-child(4){margin-left:0;margin-right:20px}
 .star-note{display:flex;align-items:flex-start;gap:10px;font-size:21px!important}
 .star-note b{font-weight:600;color:var(--cherry)}
 .hs-icon{flex:none;font-size:26px;line-height:1;color:#d9a441}
@@ -43,7 +43,7 @@
 .planet.mercury{fill:#d8cfc4}
 
 /* her star: a gold ring that breathes, a hand-drawn arrow, and it sparkles when she taps it */
-.her-star{cursor:pointer}
+.bs-star{cursor:pointer}
 .hs-dot{fill:#fff4cf}
 .hs-ring{fill:none;stroke:#f4c86a;stroke-width:1.4}
 .hs-ring2{fill:none;stroke:#f4c86a;stroke-width:.8;opacity:.5;stroke-dasharray:2 3}
@@ -53,17 +53,17 @@
 .sky-card.live .hs-ring2{animation:hsSpin 14s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes hsBreathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.6}}
 @keyframes hsSpin{to{transform:rotate(360deg)}}
-.her-star.pop .hs-dot{animation:hsPop .7s ease-out}
+.bs-star.pop .hs-dot{animation:hsPop .7s ease-out}
 @keyframes hsPop{40%{transform:scale(2.6)}}
-.her-star .hs-dot{transform-box:fill-box;transform-origin:center}
+.bs-star .hs-dot{transform-box:fill-box;transform-origin:center}
 /* her star's label fades in with the others */
-.sky-card:not(.shown) .her-star{opacity:0}
-.her-star{transition:opacity 1.6s ease 2.8s}
+.sky-card:not(.shown) .bs-star{opacity:0}
+.bs-star{transition:opacity 1.6s ease 2.8s}
 
 @media (max-width:860px){
-    #birthsky .sky-wrap{grid-template-columns:minmax(0,470px)}
-    #birthsky .sky-notes{order:0;justify-items:center}
-    #birthsky .sky-note:nth-child(n){margin-right:0}
+    .bsky:not(.mine) .sky-wrap{grid-template-columns:minmax(0,470px)}
+    .bsky:not(.mine) .sky-notes{order:0;justify-items:center}
+    .bsky:not(.mine) .sky-note:nth-child(n){margin-right:0}
 }
 @media (max-width:560px){
     .lap{flex-direction:column;text-align:center;gap:12px}

@@ -137,32 +137,61 @@
         </div>
     </section>
 
-    <!-- ============ THE NIGHT THE WORLD GOT YOU: the sky the night she was born, and her star (config.js → birthSky) ============ -->
-    <section id="birthsky" class="band sky-band" hidden>
+    <!-- ============ THE DAY/NIGHT THE WORLD GOT YOU: the sky the moment she was born, and her star (config.js → birthSky) ============ -->
+    <section id="birthsky" class="band sky-band bsky" hidden>
         <div class="sec-title">
-            <span class="label-tape" id="bsTitle">the night the world got you</span>
-            <span class="hand note" id="bsNote">the real sky the night you were born</span>
+            <span class="label-tape bs-title">the night the world got you</span>
+            <span class="hand note bs-sub">the real sky the night you were born</span>
         </div>
         <div class="sky-wrap">
-            <div class="sky-card" id="bsCard">
+            <div class="sky-card bs-card">
                 <span class="washi" style="--wash:var(--rose);top:-12px;left:calc(50% - 48px);transform:rotate(-3deg)"></span>
-                <svg id="bsChart" viewBox="0 0 420 420" role="img"></svg>
-                <p class="type sky-when" id="bsWhen"></p>
-                <p class="hand sky-cap" id="bsCap">the night the world got you ♡</p>
-                <p class="type sky-hint">find your star ✦</p>
-                <p class="hand bs-bday" id="bsBday"></p>
+                <svg class="bs-chart" id="bsChart" viewBox="0 0 420 420" role="img"></svg>
+                <p class="type sky-when bs-when"></p>
+                <p class="hand sky-cap bs-cap">the night the world got you ♡</p>
+                <p class="type sky-hint bs-hint">find your star ✦</p>
+                <p class="hand bs-bday"></p>
             </div>
-            <div class="sky-notes" id="bsNotes"></div>
+            <div class="sky-notes bs-notes"></div>
         </div>
 
         <!-- the light on its way from her star to her, and how long she's been shining -->
-        <div class="lightline" id="bsLight" hidden>
+        <div class="lightline bs-light" hidden>
             <span class="washi" style="--wash:var(--rose);top:-12px;left:calc(50% - 48px);transform:rotate(2deg)"></span>
             <p class="type tiny ll-kick">light, travelling to you</p>
-            <svg class="ll-path" id="bsLightPath" viewBox="0 0 340 70" aria-hidden="true"></svg>
-            <p class="hand ll-line" id="bsLightLine"></p>
-            <p class="type tiny ll-kick">and you've been lighting up the world for</p>
-            <p class="ll-age" id="bsAge" aria-live="off"></p>
+            <svg class="ll-path bs-lightpath" viewBox="0 0 340 70" aria-hidden="true"></svg>
+            <p class="hand ll-line bs-lightline"></p>
+            <p class="type tiny ll-kick bs-agekick"></p>
+            <p class="ll-age bs-age" aria-live="off"></p>
+        </div>
+    </section>
+
+    <!-- ============ THE DAY/NIGHT THE WORLD GOT ME: the same, for you (config.js → mySky) ============ -->
+    <section id="mysky" class="band sky-band bsky mine" hidden>
+        <div class="sec-title">
+            <span class="label-tape bs-title">the night the world got me</span>
+            <span class="hand note bs-sub">the real sky the night I was born</span>
+        </div>
+        <div class="sky-wrap">
+            <div class="sky-card bs-card">
+                <span class="washi" style="--wash:var(--sky);top:-12px;left:calc(50% - 48px);transform:rotate(3deg)"></span>
+                <svg class="bs-chart" id="msChart" viewBox="0 0 420 420" role="img"></svg>
+                <p class="type sky-when bs-when"></p>
+                <p class="hand sky-cap bs-cap">the night the world got me ♡</p>
+                <p class="type sky-hint bs-hint">find my star ✦</p>
+                <p class="hand bs-bday"></p>
+            </div>
+            <div class="sky-notes bs-notes"></div>
+        </div>
+
+        <!-- the light on its way from your star to you, and how long you've been around -->
+        <div class="lightline bs-light" hidden>
+            <span class="washi" style="--wash:var(--sky);top:-12px;left:calc(50% - 48px);transform:rotate(-2deg)"></span>
+            <p class="type tiny ll-kick">light, travelling to me</p>
+            <svg class="ll-path bs-lightpath" viewBox="0 0 340 70" aria-hidden="true"></svg>
+            <p class="hand ll-line bs-lightline"></p>
+            <p class="type tiny ll-kick bs-agekick"></p>
+            <p class="ll-age bs-age" aria-live="off"></p>
         </div>
     </section>
 

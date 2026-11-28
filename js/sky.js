@@ -29,7 +29,7 @@ function skyChartSVG(S, id, usText, extra = "") {
     }).join("");
     const labels = (S.labels || []).map(l => {
         const [x, y] = xy(l.at);
-        const left = x > CX + 60 || (Math.abs(x - CX) < 70 && Math.abs(y - CY) < 40);   // near the right edge, or about to run into the heart in the middle: write it to the left
+        const left = l.side ? l.side === "left" : x > CX + 60 || (Math.abs(x - CX) < 70 && Math.abs(y - CY) < 40);   // near the right edge, or about to run into the heart in the middle: write it to the left (l.side can insist)
         const dot = l.planet === "saturn"
             ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="5.4" ry="1.7" transform="rotate(-18 ${f(x)} ${f(y)})" class="ring"/><circle cx="${f(x)}" cy="${f(y)}" r="2.8" class="planet saturn"/>`
             : l.planet ? `<circle cx="${f(x)}" cy="${f(y)}" r="${{ sun: 9, moon: 6 }[l.planet] || 2.3}" class="planet ${l.planet}"/>` : "";

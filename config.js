@@ -69,6 +69,15 @@ window.CONFIG = {
         timeZone: "Asia/Kathmandu",      // the time zone of that place
         notes: []                        // optional extra handwritten notes beside the chart, e.g. ["you were born on a rainy night"]
     },
+    // "the day the world got me": the same thing for YOU, right after hers (same settings as birthSky). null = off.
+    mySky: {
+        born: "22.07.2007",              // your birthday dd.mm.yyyy
+        time: "14:35",                   // the time you were born
+        place: "Kathmandu",              // where you were born, and its position
+        lat: 27.72, lon: 85.32,
+        timeZone: "Asia/Kathmandu",
+        notes: []                        // optional extra notes beside your chart
+    },
     garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
