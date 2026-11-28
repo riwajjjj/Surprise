@@ -115,6 +115,13 @@ const bg = (() => {
 
 /* ---------- the mixtape: her songs on a little walkman bar ---------- */
 const TRACKS = (Array.isArray(C.playlist) ? C.playlist : []).filter(t => t && t.src);
+// shuffle: the first song in the playlist (Love Story) always plays first, the rest come in a new random order
+// every time she opens the book, and again after each full round. Turn it off in config.js → shuffleMusic: false.
+function shuffleRest() {
+    if (C.shuffleMusic === false) return;
+    for (let k = TRACKS.length - 1; k > 1; k--) { const j = 1 + Math.floor(Math.random() * k); [TRACKS[k], TRACKS[j]] = [TRACKS[j], TRACKS[k]]; }
+}
+shuffleRest();
 const mix = (() => {
     if (!TRACKS.length) return null;
     const deck = $("#deck"), hero = $("#songTape");
@@ -141,6 +148,7 @@ const mix = (() => {
     function load(n, andPlay) {
         clearTimeout(skipT);                                    // a newer choice cancels any pending skip
         dir = n < i && !(i === TRACKS.length - 1 && n === TRACKS.length) ? -1 : 1;
+        if (n === TRACKS.length) shuffleRest();                // finished a full round: back to song one, then a fresh shuffle
         i = (n + TRACKS.length) % TRACKS.length;
         a.src = TRACKS[i].src; label();
         if (andPlay) play();

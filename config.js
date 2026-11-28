@@ -89,7 +89,13 @@ window.CONFIG = {
         { src: "audio/Putali.mp3", title: "Putali", artist: "The Elements" },
         { src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem" },
         { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams" },
-        { src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift" }
+        { src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift" },
+        { src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift" },
+        { src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift" },
+        { src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido" },
+        { src: "audio/Young and Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey" },
+        { src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish" },
+        { src: "audio/Wildflower.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
     ],
     mixtapeTitle: "songs for you",        // handwritten on the big cassette
     autoplayMusic: true,                  // start the mixtape softly when she opens the book
