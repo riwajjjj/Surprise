@@ -30,6 +30,7 @@
 .synced .ly-line:hover .ly-w{color:var(--cherry)}
 /* the line being sung: bigger, sharp, inked in cherry from left to right, with a highlighter swipe behind it */
 .ly-line.now{transform:scale(1.12);opacity:1!important;filter:none!important}
+.ly-w{padding:.3em .22em .3em .12em;margin:0 -.22em 0 -.12em}   /* room for the handwriting's slanted tails, so the ink never cuts a letter (the text itself doesn't move) */
 .ly-line.now .ly-w{color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(90deg,var(--cherry) calc(var(--p,0) * 100% - 2%),rgba(138,28,46,.42) calc(var(--p,0) * 100% + 6%));-webkit-box-decoration-break:slice;box-decoration-break:slice}
 /* the highlighter: a marker stroke UNDER the words, row by row, sweeping in from the left */
