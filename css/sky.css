@@ -74,6 +74,8 @@
 #sky.shown .sky-note:nth-child(2),#birthsky.shown .sky-note:nth-child(2){transition-delay:3.1s}
 #sky.shown .sky-note:nth-child(3),#birthsky.shown .sky-note:nth-child(3){transition-delay:3.6s}
 #sky.shown .sky-note:nth-child(4),#birthsky.shown .sky-note:nth-child(4){transition-delay:4.1s}
+#birthsky.shown .sky-note:nth-child(5){transition-delay:4.6s}
+#birthsky.shown .sky-note:nth-child(6){transition-delay:5.1s}
 
 /* ---------- tablets and phones: the notes go underneath ---------- */
 @media (max-width:860px){

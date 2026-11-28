@@ -32,7 +32,7 @@ function skyChartSVG(S, id, usText, extra = "") {
         const left = x > CX + 60 || (Math.abs(x - CX) < 70 && Math.abs(y - CY) < 40);   // near the right edge, or about to run into the heart in the middle: write it to the left
         const dot = l.planet === "saturn"
             ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="5.4" ry="1.7" transform="rotate(-18 ${f(x)} ${f(y)})" class="ring"/><circle cx="${f(x)}" cy="${f(y)}" r="2.8" class="planet saturn"/>`
-            : l.planet ? `<circle cx="${f(x)}" cy="${f(y)}" r="2.3" class="planet ${l.planet}"/>` : "";
+            : l.planet ? `<circle cx="${f(x)}" cy="${f(y)}" r="${{ sun: 9, moon: 6 }[l.planet] || 2.3}" class="planet ${l.planet}"/>` : "";
         return `${dot}<text x="${f(x + (left ? -8 : 8))}" y="${f(y - 6)}" text-anchor="${left ? "end" : "start"}" class="sky-label">${esc(l.text)}</text>`;
     }).join("");
     // a little heart at the point straight above you

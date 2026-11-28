@@ -25,7 +25,7 @@
             const v = helio(t); baseKm += Math.hypot(v.x - prev.x, v.y - prev.y, v.z - prev.z) * AU; prev = v; baseT = t;
         }
     }
-    const lonAt = t => { const v = helio(t); return Math.atan2(v.y, v.x) * 180 / Math.PI; };   // where the Earth is on its orbit (degrees)
+    const lonAt = t => A.EclipticLongitude(A.Body.Earth, A.MakeTime(new Date(t)));   // where the Earth is on its orbit (degrees)
 
     /* ---------- the orbit drawing: the sun, our path so far in gold, a heart where we started, the Earth where we are now ---------- */
     const orbit = $("#lapOrbit"), R = 72, c = 100, rad = Math.PI / 180;

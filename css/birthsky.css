@@ -71,8 +71,8 @@
     .lap-orbit{width:150px}
     .lap-note{font-size:21px}
 }
-.planet.moon{fill:#fff6dc;r:6px;filter:drop-shadow(0 0 6px rgba(255,246,220,.7))}
-.planet.sun{fill:#ffd35c;r:9px;filter:drop-shadow(0 0 10px rgba(255,200,80,.9))}
+.planet.moon{fill:#fff6dc;filter:drop-shadow(0 0 6px rgba(255,246,220,.7))}
+.planet.sun{fill:#ffd35c;filter:drop-shadow(0 0 10px rgba(255,200,80,.9))}
 
 /* her star says hi: a little four-point twinkle every few seconds */
 .hs-spark{fill:#fff4cf;opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
@@ -95,10 +95,7 @@
 @keyframes hsTwinkle2{50%{transform:scale(1.25) rotate(20deg)}}
 .ll-lbl{font-family:var(--f-hand),cursive;font-size:16px;fill:var(--soft);text-anchor:middle}
 .ll-heart{fill:var(--cherry)}
-.ll-travel{offset-path:path("M34 38Q170 6 300 38");offset-rotate:0deg;opacity:0}
-.lightline.live .ll-travel{animation:llTravel 6.5s cubic-bezier(.45,.05,.55,.95) infinite}
-@keyframes llTravel{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
 .ll-line{margin:4px 0 14px;font-size:23px;line-height:1.12;color:var(--cherry);text-wrap:pretty}
 .ll-age{margin:4px 0 0;font-family:var(--f-stamp),monospace;font-size:clamp(17px,3.4vw,22px);line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
 .ll-clock{color:var(--cherry)}
-@media (prefers-reduced-motion:reduce){.hs-spark,.ll-travel{animation:none!important}.ll-travel{opacity:1;offset-distance:50%}}
+@media (prefers-reduced-motion:reduce){.hs-spark,.ll-star,.lap-sun,.hs-ring,.hs-ring2{animation:none!important}}

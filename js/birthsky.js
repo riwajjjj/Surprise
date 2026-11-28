@@ -89,7 +89,7 @@
         const lx = x + (left ? -46 : 46), ly = y + (y < 90 ? 40 : -34);
         extra = `<g class="her-star"><circle cx="${f(x)}" cy="${f(y)}" r="9" class="hs-ring"/><circle cx="${f(x)}" cy="${f(y)}" r="14" class="hs-ring2"/>
             <circle cx="${f(x)}" cy="${f(y)}" r="2.6" class="hs-dot"/>
-            <path transform="translate(${f(x)} ${f(y)})" d="${SPARK}" class="hs-spark"/>
+            <g transform="translate(${f(x)} ${f(y)})"><path d="${SPARK}" class="hs-spark"/></g>
             <path d="M${f(x + (left ? -10 : 10))} ${f(y + (ly > y ? 9 : -9))}Q${f((x + lx) / 2 + (left ? -6 : 6))} ${f(ly + (ly > y ? -14 : 14))} ${f(lx + (left ? 6 : -6))} ${f(ly + (ly > y ? -4 : 4))}" class="hs-lead"/>
             <text x="${f(lx)}" y="${f(ly + (ly > y ? 6 : 0))}" text-anchor="${left ? "end" : "start"}" class="sky-label hs-label">your star ✦</text></g>`;
     }
@@ -123,7 +123,7 @@
     notes.push(`<div class="sky-note"><div class="m m-note torn moon-note">${skyMoonSVG(lit, waning)}<span>${moonText}</span></div>${SKY_ARROW}</div>`);
     if (active.length) notes.push(`<div class="sky-note"><div class="m m-note torn">the ${esc(active[0].name)} meteor shower was going on the ${when0} you were born. shooting stars, right on time</div>${SKY_ARROW}</div>`);
     (Array.isArray(B.notes) ? B.notes : []).filter(Boolean).forEach(t => notes.push(`<div class="sky-note"><div class="m m-note torn">${esc(t)}</div>${SKY_ARROW}</div>`));
-    $("#bsNotes").innerHTML = notes.slice(0, 4).join("");
+    $("#bsNotes").innerHTML = notes.slice(0, 6).join("");
 
     // tapping her star makes it sparkle
     const hs = svg.querySelector(".her-star");
@@ -143,32 +143,36 @@
     const lightBox = $("#bsLight");
     if (best && lightBox) {
         const ys = Math.floor(best.ly), ms = Math.round((best.ly - ys) * 12), lyText = ms === 12 ? `${ys + 1} years` : `${ys} years${ms ? ` and ${ms} ${ms === 1 ? "month" : "months"}` : ""}`;
+        const LLHEART = `<path d="M0 4.2C-2.7 2.2-4.7.5-4.7-1.6-4.7-3-3.6-4-2.4-4-1.3-4-.5-3.4 0-2.6.5-3.4 1.3-4 2.4-4 3.6-4 4.7-3 4.7-1.6 4.7.5 2.7 2.2 0 4.2Z" class="ll-heart"/>`;
         $("#bsLightPath").innerHTML = `<path d="M34 38Q170 6 300 38" class="ll-track"/>
             <g transform="translate(22 38)"><path d="${SPARK}" class="ll-star"/></g>
             <text x="22" y="64" class="ll-lbl">${esc(best.name)}</text>
             <g transform="translate(316 38)"><circle r="9" class="e-sea"/><path d="M-5.4-3.8c2.4-1.9 5.3-1.4 6 .5.7 1.9-1.9 2.4-1.2 4.1.6 1.7 3.1.7 3.6 2.6.4 1.4-1.4 2.6-3.4 2.9" class="e-land"/></g>
             <text x="316" y="64" class="ll-lbl">you</text>
-            <g class="ll-travel"><path d="M0 4.2C-2.7 2.2-4.7.5-4.7-1.6-4.7-3-3.6-4-2.4-4-1.3-4-.5-3.4 0-2.6.5-3.4 1.3-4 2.4-4 3.6-4 4.7-3 4.7-1.6 4.7.5 2.7 2.2 0 4.2Z" class="ll-heart"/></g>`;
+            ${reduceMotion ? `<g transform="translate(167 22)">${LLHEART}</g>` : `<g opacity="0">${LLHEART}
+                <animateMotion dur="6.5s" repeatCount="indefinite" path="M34 38Q170 6 300 38" calcMode="spline" keyTimes="0;1" keySplines=".45 .05 .55 .95"/>
+                <animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.08;.9;1"/></g>`}`;
         $("#bsLightLine").textContent = `light from your star takes ${lyText} to reach you. it's always on its way ♡`;
         const ageEl = $("#bsAge"), p2 = n => String(n).padStart(2, "0");
         const daysIn = (yy, mm) => new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
         const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-        function age() {
+        function showAge() {
             const w = wallOf(Date.now());
             let Y = w.y - y, M = w.mo - mo, Dd = w.d - d, H = w.h - hh, Mi = w.mi - mi, Sc = w.s;
             if (Mi < 0) { Mi += 60; H--; } if (H < 0) { H += 24; Dd--; }
             if (Dd < 0) { Dd += daysIn(w.mo === 0 ? w.y - 1 : w.y, (w.mo + 11) % 12); M--; } if (M < 0) { M += 12; Y--; }
             ageEl.innerHTML = `<span class="nw">${plural(Y, "year")} · ${plural(M, "month")} · ${plural(Dd, "day")}</span> <span class="nw ll-clock">${p2(H)}:${p2(Mi)}:${p2(Sc)}</span>`;
         }
-        age();
+        showAge();
         let tick = 0;
-        const run = on => { clearInterval(tick); if (on && !document.hidden) tick = setInterval(age, 1000); };
+        const run = on => { clearInterval(tick); if (on && !document.hidden) tick = setInterval(showAge, 1000); };
         if ("IntersectionObserver" in window) new IntersectionObserver(es => { const on = es[0].isIntersecting; lightBox.classList.toggle("shown", on || lightBox.classList.contains("shown")); lightBox.classList.toggle("live", on); run(on); if (on) bday(); }, { threshold: .2 }).observe(lightBox);
         else { lightBox.classList.add("shown", "live"); run(true); }
         document.addEventListener("visibilitychange", () => run(lightBox.classList.contains("live")));
         lightBox.hidden = false;
     }
 
+    if (!extra) $("#bsCard .sky-hint").textContent = "tap the sky to make a wish ✦";
     sec.hidden = false;
     skyLife(sec, card, svg, showers);
 })();
