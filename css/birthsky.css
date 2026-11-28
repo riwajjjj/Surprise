@@ -73,3 +73,32 @@
 }
 .planet.moon{fill:#fff6dc;r:6px;filter:drop-shadow(0 0 6px rgba(255,246,220,.7))}
 .planet.sun{fill:#ffd35c;r:9px;filter:drop-shadow(0 0 10px rgba(255,200,80,.9))}
+
+/* her star says hi: a little four-point twinkle every few seconds */
+.hs-spark{fill:#fff4cf;opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+.sky-card.live .hs-spark{animation:hsTwinkle 4.8s ease-in-out infinite 1s}
+@keyframes hsTwinkle{0%,70%,100%{opacity:0;transform:scale(.2) rotate(0)}80%{opacity:1;transform:scale(1.15) rotate(25deg)}90%{opacity:.7;transform:scale(.8) rotate(45deg)}}
+
+/* her next birthday, on the chart card */
+.bs-bday{margin:8px 0 0;font-size:21px;line-height:1.1;color:var(--soft)}
+
+/* light, travelling to you */
+.lightline{position:relative;max-width:560px;margin:clamp(56px,8vw,90px) auto 0;padding:22px clamp(18px,4vw,34px) 24px;background:var(--card);
+    text-align:center;transform:rotate(-.8deg);box-shadow:0 1px 2px rgba(0,0,0,.2),0 26px 34px -20px rgba(0,0,0,.7);
+    transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.lightline:not(.shown){opacity:0;transform:rotate(-.8deg) translateY(20px)}
+.ll-kick{margin:0;color:var(--soft)}
+.ll-path{display:block;width:100%;max-width:400px;height:auto;margin:6px auto 2px;overflow:visible}
+.ll-track{fill:none;stroke:#d9a441;stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round}
+.ll-star{fill:#e8b54a}
+.lightline.live .ll-star{animation:hsTwinkle2 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hsTwinkle2{50%{transform:scale(1.25) rotate(20deg)}}
+.ll-lbl{font-family:var(--f-hand),cursive;font-size:16px;fill:var(--soft);text-anchor:middle}
+.ll-heart{fill:var(--cherry)}
+.ll-travel{offset-path:path("M34 38Q170 6 300 38");offset-rotate:0deg;opacity:0}
+.lightline.live .ll-travel{animation:llTravel 6.5s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes llTravel{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ll-line{margin:4px 0 14px;font-size:23px;line-height:1.12;color:var(--cherry);text-wrap:pretty}
+.ll-age{margin:4px 0 0;font-family:var(--f-stamp),monospace;font-size:clamp(17px,3.4vw,22px);line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
+.ll-clock{color:var(--cherry)}
+@media (prefers-reduced-motion:reduce){.hs-spark,.ll-travel{animation:none!important}.ll-travel{opacity:1;offset-distance:50%}}
