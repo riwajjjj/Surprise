@@ -79,6 +79,8 @@ window.CONFIG = {
         notes: []                        // optional extra notes beside your chart
     },
     garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
+    doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
+    filmGrain: true,                     // a soft film grain over the whole book (false to hide)
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.

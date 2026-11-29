@@ -1,0 +1,43 @@
+/* doodles.css: margin doodles in every section + the film grain over the whole book (see js/doodles.js) */
+
+/* ---------- margin doodles ---------- */
+.has-doodles{position:relative;isolation:isolate}
+.m-doodles{position:absolute;inset:0;max-width:none!important;margin:0!important;pointer-events:none;z-index:-1;overflow:hidden}
+.m-doodle{position:absolute;top:var(--md-top);width:var(--md-w);height:auto;overflow:visible;
+    transform:rotate(var(--md-r));opacity:.72;stroke-width:2.2}
+.m-doodle.side-l{left:clamp(6px,3vw,48px)}
+.m-doodle.side-r{right:clamp(6px,3vw,48px)}
+.m-doodle .g{stroke:var(--emerald)}
+
+/* colours that suit each background */
+.sky-band .m-doodle{stroke:var(--butter);opacity:.8}
+.garden-band .m-doodle{stroke:var(--emerald)}
+.kraft .m-doodle{stroke:var(--cherry-2);opacity:.6}
+.m-doodle.md-sparkle,.m-doodle.md-star{stroke:var(--stamp)}
+.sky-band .m-doodle.md-sparkle,.sky-band .m-doodle.md-star{stroke:var(--butter)}
+
+/* a tiny wobble once they're drawn, like they were stuck on by hand */
+@keyframes md-wob{0%,100%{transform:rotate(var(--md-r))}50%{transform:rotate(calc(var(--md-r) + 4deg)) translateY(-2px)}}
+.m-doodle.md-sparkle,.m-doodle.md-star,.m-doodle.md-heart{animation:md-wob 5s ease-in-out infinite}
+
+/* phones: margins are thin, so keep just one small doodle per section, tucked in the corner */
+@media (max-width:700px){
+    .m-doodle.extra{display:none}
+    .m-doodle{width:calc(var(--md-w) * .7);top:14px;opacity:.6}
+}
+
+/* night mode: soften them a little */
+html.night .m-doodle{opacity:.5}
+
+/* ---------- film grain ---------- */
+.film-grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:9999;pointer-events:none;
+    background-image:var(--fg);background-size:200px 200px;opacity:.55;
+    animation:fg-shift 1.1s steps(6) infinite}
+@keyframes fg-shift{
+    0%{transform:translate(0,0)}       20%{transform:translate(-3%,2%)}
+    40%{transform:translate(2%,-4%)}   60%{transform:translate(-4%,-1%)}
+    80%{transform:translate(3%,3%)}    100%{transform:translate(0,0)}
+}
+html.night .film-grain{opacity:.35}
+@media (prefers-reduced-motion:reduce){.film-grain{animation:none}.m-doodle{animation:none}}
+@media print{.film-grain,.m-doodles{display:none}}
