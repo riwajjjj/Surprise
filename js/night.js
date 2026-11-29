@@ -118,12 +118,16 @@
   <rect y="120" width="300" height="110" fill="url(#nwGlow)"/>
   <!-- Swayambhu on its hill -->
   <path d="M150 168Q200 116 258 128Q284 134 300 148V230H150Z" fill="#1b2049"/>
-  <circle cx="215" cy="116" r="22" fill="url(#nwStupaGlow)"/>
-  ${flags(215, 98, 168, 146, 4, 9, 2.6)}${flags(215, 98, 270, 136, 4, 9, 2.6)}
-  <path d="M199 125a16 12 0 0 1 32 0z" fill="#ece5d4"/>
-  <rect x="210.5" y="111" width="9" height="7" fill="#d9b35a"/>
-  <path d="M212 115.5q1.4-1 2.6 0M216.4 115.5q1.4-1 2.6 0" stroke="#2b2240" stroke-width=".7" fill="none"/>
-  <path d="M211.5 111L215 92 218.5 111z" fill="#d9b35a"/><path d="M212.5 93h5l-2.5-3z" fill="#e8c56c"/>
+  <!-- the stupa sits right on the summit of the hill (x 236), on a little whitewashed base -->
+  ${flags(236, 99, 172, 150, 5, 10, 2.6)}${flags(236, 99, 292, 146, 5, 8, 2.6)}
+  <g transform="translate(21 1)">
+    <circle cx="215" cy="116" r="22" fill="url(#nwStupaGlow)"/>
+    <path d="M195 125.5h40l-2 4h-36z" fill="#cfc6b3"/>
+    <path d="M199 125a16 12 0 0 1 32 0z" fill="#ece5d4"/>
+    <rect x="210.5" y="111" width="9" height="7" fill="#d9b35a"/>
+    <path d="M212 115.5q1.4-1 2.6 0M216.4 115.5q1.4-1 2.6 0" stroke="#2b2240" stroke-width=".7" fill="none"/>
+    <path d="M211.5 111L215 92 218.5 111z" fill="#d9b35a"/><path d="M212.5 93h5l-2.5-3z" fill="#e8c56c"/>
+  </g>
   <!-- the town in the middle, and a pagoda -->
   ${town(200, 14, 34, "#171b3f", .16, .6)}
   <g fill="#14183a">

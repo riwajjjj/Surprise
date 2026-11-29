@@ -57,7 +57,7 @@ html.night #gardenSvg .sky2{stop-color:#5b5576}
 
 .nw-note{position:absolute;left:24px;bottom:7px;width:min(230px,60%);padding:12px 14px 12px;
     background:#fbf6ec;background-image:var(--grain,none);color:#2b2230;transform:rotate(-4deg);transform-origin:0 100%;
-    box-shadow:0 8px 14px -6px rgba(0,0,0,.55);clip-path:polygon(0 2%,100% 0,99% 97%,2% 100%);
+    box-shadow:0 8px 14px -6px rgba(0,0,0,.55);border-radius:1px;
     opacity:0;translate:0 -18px;transition:opacity .6s ease .7s,translate .7s cubic-bezier(.3,1.4,.5,1) .7s}
 .night-note.in .nw-note{opacity:1;translate:0 0}
 .night-note .nw-note p{margin:0;flex:none;font-size:clamp(19px,4.6vw,23px);line-height:1.12}
