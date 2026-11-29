@@ -1,14 +1,19 @@
 /* night.js: night mode: after 8pm the page dims, stars come out, and once a night a little window opens:
    the Kathmandu night outside it (city lights, Swayambhu on its hill, prayer flags), the REAL moon for that moment
    (its phase and where it is in the sky, worked out with Astronomy Engine), and your goodnight note on the sill.
-   config.js: nightMode (on/off), nightNote (the words), nightWindow: false = just the plain note instead of the window. */
+   As the night goes on the town's lights go out one by one, and near 4am the first blue shows over the Himalaya.
+   Some nights a cat sits on the sill or walks along a rooftop. Catch a shooting star to make a wish (it's emailed to you
+   with the jukebox's Web3Forms key). Tap the candle to blow it out and say goodnight.
+   Also at night: fireflies over the garden, and a little moon that follows her cursor (or her finger).
+   config.js: nightMode, nightNote, nightWindow (false = the plain note), nightCat, fireflies, moonCursor. */
 
 (() => {
     (function night() {
         const sky = $("#night"), note = $("#nightNote");
         if (C.nightMode === false || !sky) return;
-        sky.innerHTML = Array.from({ length: 34 }, () =>
-            `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--tw:${(2 + Math.random() * 3).toFixed(1)}s;--td:${(-Math.random() * 5).toFixed(1)}s;--ts:${(1.5 + Math.random() * 2).toFixed(1)}px"></i>`).join("");
+        // the stars sit in 3 groups that twinkle together: 3 animations instead of 34, so scrolling stays smooth on phones
+        sky.innerHTML = [0, 1, 2].map(g => `<div class="ng ng${g}">${Array.from({ length: 12 }, () =>
+            `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--ts:${(1.5 + Math.random() * 2).toFixed(1)}px"></i>`).join("")}</div>`).join("");
         let on = null;
         const check = () => { const h = wallOf(Date.now()).h, n = TEST.has("night") || h >= 20 || h < 5; if (n !== on) { on = n; document.documentElement.classList.toggle("night", n); } };
         check(); setInterval(check, 60000);
@@ -17,28 +22,39 @@
 
         if (!useWindow) note.querySelector("p").textContent = words;
 
-        let hideT, built = false;
+        let hideT, wishT = null;
         const hide = () => {
-            clearTimeout(hideT); note.classList.remove("in");
-            setTimeout(() => { note.hidden = true; }, 700);
+            clearTimeout(hideT); clearTimeout(wishT); wishT = null; note.classList.remove("in");
+            setTimeout(() => { note.hidden = true; note.classList.remove("bye"); }, 700);
             document.removeEventListener("keydown", onKey);
         };
-        const onKey = e => { if (e.key === "Escape") hide(); };
+        const onKey = e => { if (e.key === "Escape" && !note.querySelector(".nw-wish.open")) hide(); };
         if (!useWindow) note.querySelector("button").addEventListener("click", hide);
+        const nightKey = () => { const w = wallOf(Date.now() - 5 * 36e5); return `${w.y}-${w.mo}-${w.d}`; };   // a night runs until 5am
 
+        const open = () => {
+            if (useWindow) buildWindow(nightKey());
+            note.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add("in")));
+            if (useWindow) { document.addEventListener("keydown", onKey); startStars(); }
+            else hideT = setTimeout(hide, 15000);
+        };
         showNightNote = () => {
             if (!on) return;
-            const w = wallOf(Date.now() - 5 * 36e5), key = `${w.y}-${w.mo}-${w.d}`;   // one note per night (a night runs until 5am)
+            const key = nightKey();
             let seen = ""; try { seen = localStorage.getItem("nightNote") || ""; } catch (e) {}
             if (seen === key && !TEST.has("night")) return;
             try { localStorage.setItem("nightNote", key); } catch (e) {}
-            setTimeout(() => {
-                if (useWindow && !built) { buildWindow(key); built = true; }
-                note.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add("in")));
-                if (useWindow) document.addEventListener("keydown", onKey);
-                else hideT = setTimeout(hide, 15000);
-            }, 2500);
+            setTimeout(open, 2500);
         };
+
+        // a little moon tab on the left edge at night, to open the window again
+        if (useWindow) {
+            const tab = document.createElement("button");
+            tab.className = "nw-tab"; tab.type = "button"; tab.setAttribute("aria-label", "Open the night window");
+            tab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15A7 7 0 1 1 15 3z"/></svg>`;
+            tab.addEventListener("click", () => { if (note.hidden) open(); });
+            document.body.appendChild(tab);
+        }
 
         /* ---------- the window ---------- */
         function buildWindow(key) {
@@ -46,6 +62,18 @@
             let s = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 9);
             const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
             const f = n => n.toFixed(1);
+            const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+            /* how late it is: 8pm = 0 … 4:30am = 1. The town's lights go out as it gets later, and from 3am the sky starts to turn blue */
+            const nowW = wallOf(Date.now());
+            let mins = ((nowW.h * 60 + nowW.mi) - 1200 + 1440) % 1440;
+            if (TEST.has("hour")) mins = ((+TEST.get("hour") * 60) - 1200 + 1440) % 1440;   // ?night&hour=3 to try 3am
+            else if (mins > 600) mins = 60;                                                    // daytime with ?night: pretend it's 9pm
+            const late = cl(mins / 510), dawn = cl((mins - 420) / 90), lights = 1 - .85 * Math.pow(late, 1.3);
+
+            /* some nights there's a cat: on the sill, or out on a rooftop */
+            const catRoll = rnd();
+            const cat = C.nightCat === false ? "" : TEST.get("cat") || (catRoll < .38 ? "sill" : catRoll < .72 ? "roof" : "");
 
             /* the real moon right now, from Kathmandu */
             const A = window.Astronomy, lat = 27.72, lon = 85.32;
@@ -69,11 +97,14 @@
                 `<circle class="nw-star" cx="${f(rnd() * 300)}" cy="${f(4 + rnd() * 100)}" r="${f(.4 + rnd() * .9)}" style="--d:${f(-rnd() * 4)}s;--t:${f(2 + rnd() * 3)}s"/>`).join("");
 
             // houses: boxy Kathmandu buildings, water tanks on the roofs, some windows lit
-            const town = (base, minH, maxH, fill, litP, dim) => {
+            const houses = [];
+            const town = (base, minH, maxH, fill, litP, dim, keep) => {
                 let x = -4, out = "";
+                litP *= lights;
                 while (x < 304) {
                     const w = 13 + rnd() * 17, h = minH + rnd() * (maxH - minH), top = base - h;
                     out += `<rect x="${f(x)}" y="${f(top)}" width="${f(w + .6)}" height="${f(h + 2)}" fill="${fill}"/>`;
+                    if (keep) houses.push({ x, w, top });
                     if (rnd() < .35) out += `<rect x="${f(x + 2 + rnd() * (w - 8))}" y="${f(top - 4)}" width="5" height="4" rx="1.2" fill="${fill}"/>`;
                     for (let wy = top + 4; wy < base - 5; wy += 7.5)
                         for (let wx = x + 3; wx < x + w - 4; wx += 6) {
@@ -97,25 +128,47 @@
                 return out;
             };
 
+            // a cat walking along one of the rooftops on the right (the note covers the left)
+            function roofCat() {
+                if (cat !== "roof") return "";
+                const h = houses.filter(o => o.x > 150 && o.x + o.w < 300 && o.w > 18).sort((a, b) => a.top - b.top)[0]
+                    || houses.filter(o => o.x > 150).sort((a, b) => b.w - a.w)[0];
+                if (!h) return "";
+                const d = Math.max(4, (h.w - 18) / 1.5);
+                return `<g transform="translate(${f(h.x + 2)} ${f(h.top)}) scale(1.5)"><g class="nw-rcat" style="--dx:${f(d)}px"><g class="nw-rcat-flip">
+      <path d="M1 -3.2c0-1.6 1.6-2.6 4-2.6s3.6 1 4 2.4" fill="#07081a"/>
+      <circle cx="9.4" cy="-5.2" r="1.7" fill="#07081a"/><path d="M8.4 -6.4l.3-1.6 1 1.1zM10 -6.6l.8-1.3.5 1.5z" fill="#07081a"/>
+      <path class="nw-rcat-tail" d="M1.2 -4C-.4 -5 -1 -7 -.2 -8.6" stroke="#07081a" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path class="nw-leg a" d="M2.4 -2.4v2.4M7.4 -2.4v2.4" stroke="#07081a" stroke-width=".8"/>
+      <path class="nw-leg b" d="M3.6 -2.4v2.4M6.2 -2.4v2.4" stroke="#07081a" stroke-width=".8"/>
+      <circle cx="10.1" cy="-5.4" r=".35" fill="#ffe27a"/>
+    </g></g></g>`;
+            }
+
             const scene = `
 <svg class="nw-scene" viewBox="0 0 300 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="nwSky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0b1031"/><stop offset=".5" stop-color="#18205a"/><stop offset=".78" stop-color="#3c3468"/><stop offset="1" stop-color="#8a5866"/>
     </linearGradient>
+    <linearGradient id="nwDawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2d6b" stop-opacity=".2"/><stop offset=".55" stop-color="#4a6aa8" stop-opacity=".75"/><stop offset=".85" stop-color="#9fb4d8"/><stop offset="1" stop-color="#e9c9b4"/>
+    </linearGradient>
     <radialGradient id="nwGlow" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#ffb16a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb16a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="nwTail"><stop offset="0" stop-color="#fff8e0"/><stop offset="1" stop-color="#fff8e0" stop-opacity="0"/></linearGradient>
     <radialGradient id="nwMoonGlow"><stop offset="0" stop-color="#fff3c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient>
     <radialGradient id="nwStupaGlow"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="300" height="230" fill="url(#nwSky)"/>
-  ${stars}
-  <path class="nw-shoot" d="M60 30 l-26 10" stroke="#fff8e0" stroke-width="1" stroke-linecap="round"/>
+  <rect width="300" height="230" fill="url(#nwDawn)" opacity="${f(dawn)}"/>
+  <g opacity="${f(1 - dawn * .75)}">${stars}</g>
+  <g class="nw-shooting"></g>
   ${moon}
   <path class="nw-cloud" d="M0 0c6-6 16-6 20 0 5-3 12-1 13 4H-6c-1-3 2-5 6-4z" fill="#c9c3e6" opacity=".13" transform="translate(40 60)"/>
   <!-- the Himalaya, far away -->
-  <path d="M0 122L18 112 34 117 52 100 64 106 80 90 92 98 108 84 124 97 140 91 158 104 176 82 190 92 206 86 224 101 244 89 262 100 282 93 300 102V150H0Z" fill="#2a3066"/>
+  <path d="M0 122L18 112 34 117 52 100 64 106 80 90 92 98 108 84 124 97 140 91 158 104 176 82 190 92 206 86 224 101 244 89 262 100 282 93 300 102V212H0Z" fill="#2a3066"/>
   <path d="M52 100l6 4M80 90l7 6M108 84l8 7M176 82l7 6M206 86l6 5M244 89l7 5" stroke="rgba(225,232,255,.28)" stroke-width="1.4" stroke-linecap="round"/>
-  <rect y="120" width="300" height="110" fill="url(#nwGlow)"/>
+  <rect y="120" width="300" height="110" fill="url(#nwGlow)" opacity="${f(1 - late * .6)}"/>
   <!-- Swayambhu on its hill -->
   <path d="M150 168Q200 116 258 128Q284 134 300 148V230H150Z" fill="#1b2049"/>
   <!-- the stupa sits right on the summit of the hill (x 236), on a little whitewashed base -->
@@ -139,7 +192,8 @@
   <path d="M55 134h4l-2-11z" fill="#d9b35a"/>
   <circle cx="31" cy="174" r=".9" fill="#ffd27a"/><circle cx="83" cy="174" r=".9" fill="#ffd27a"/><circle cx="37" cy="158" r=".8" fill="#ffd27a"/><circle cx="77" cy="158" r=".8" fill="#ffd27a"/>
   <!-- the street right outside -->
-  ${town(232, 24, 64, "#0e1029", .3, 1)}
+  ${town(232, 24, 64, "#0e1029", .3, 1, true)}
+  ${roofCat()}
 </svg>`;
 
             note.className = "night-note nw-on";
@@ -154,15 +208,152 @@
     <span class="nw-bar v" aria-hidden="true"></span><span class="nw-bar h" aria-hidden="true"></span>
   </div>
   <div class="nw-sill">
-    <div class="nw-candle" aria-hidden="true"><i></i></div>
+    ${cat === "sill" ? `<svg class="nw-scat" viewBox="0 0 40 46" aria-hidden="true">
+      <path class="nw-scat-tail" d="M29 44c7 0 10-5 8-11" stroke="#141327" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M9 46c-2-13 2-24 11-24s13 11 11 24z" fill="#141327"/>
+      <circle cx="20" cy="16" r="8.5" fill="#141327"/><path d="M12.6 12l-1-8.4 6.6 5zM27.4 12l1-8.4-6.6 5z" fill="#141327"/>
+      <g class="nw-scat-eyes"><ellipse cx="16.6" cy="16" rx="1.7" ry="2.1" fill="#f1d66b"/><ellipse cx="23.4" cy="16" rx="1.7" ry="2.1" fill="#f1d66b"/></g>
+    </svg>` : ""}
+    <button class="nw-candle" type="button" aria-label="Blow out the candle and say goodnight"><i></i><b></b></button>
     <div class="nw-note"><span class="washi" aria-hidden="true"></span><p class="hand"></p></div>
   </div>
   <p class="nw-cap type"></p>
-</div>`;
+  <p class="nw-hint hand">catch a shooting star to make a wish ✦ blow out the candle to say goodnight</p>
+  <form class="nw-wish" autocomplete="off">
+    <p class="hand nw-wish-t">✦ make a wish</p>
+    <textarea class="hand" rows="2" maxlength="300" placeholder="i wish…" aria-label="Your wish"></textarea>
+    <div class="nw-wish-row"><button type="button" class="nw-wish-no type">never mind</button><button type="submit" class="nw-wish-go type">send it up ✦</button></div>
+    <p class="nw-wish-s type" aria-live="polite"></p>
+  </form>
+</div>
+<p class="nw-bye hand" aria-live="polite">goodnight ♡</p>`;
             note.querySelector(".nw-note p").textContent = words;
-            note.querySelector(".nw-cap").textContent = `kathmandu · ${clock}${caption ? " · " + caption : ""}`;
+            const mood = dawn > .3 ? "almost morning. go to sleep!!" : late > .6 ? "the whole city's asleep" : late > .3 ? "the city's going to sleep" : "";
+            note.querySelector(".nw-cap").textContent = `kathmandu · ${clock}${caption ? " · " + caption : ""}${mood ? " · " + mood : ""}`;
             note.querySelector(".nw-x").addEventListener("click", hide);
-            note.addEventListener("click", e => { if (e.target === note) hide(); });
+            note.onclick = e => { if (e.target === note) hide(); };
+            note.querySelector(".nw-candle").addEventListener("click", goodnight);
+            setupWish();
+            // as the night goes on, now and then one more light goes out
+            const lit = [...note.querySelectorAll(".nw-lit")];
+            if (late > .15 && !reduceMotion) (function dim() {
+                if (note.hidden || !lit.length) return;
+                const el = lit.splice(Math.floor(Math.random() * lit.length), 1)[0]; el.classList.add("off");
+                setTimeout(dim, 9000 - late * 5000 + Math.random() * 6000);
+            })();
+        }
+
+        /* ---------- shooting stars you can catch ---------- */
+        function startStars() {
+            clearTimeout(wishT);
+            const next = (first) => { wishT = setTimeout(() => { shoot(); next(); }, first ? 2500 : 6000 + Math.random() * 7000); };
+            next(true);
+        }
+        function shoot() {
+            const g = note.querySelector(".nw-shooting");
+            if (!g || note.hidden || note.querySelector(".nw-wish.open")) return;
+            const x = 60 + Math.random() * 200, y = 8 + Math.random() * 45, dx = -(60 + Math.random() * 40), dy = 22 + Math.random() * 16;
+            const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+            const s = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            s.setAttribute("class", "nw-ss");
+            s.innerHTML = `<g transform="rotate(${ang.toFixed(1)})"><path d="M0 0h18" stroke="url(#nwTail)" stroke-width="1.3" stroke-linecap="round" transform="scale(-1 1)"/></g>
+                <circle r="1.4" fill="#fffbe8"/><circle class="nw-ss-hit" r="16" fill="transparent"/>`;
+            g.appendChild(s);
+            const anim = s.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 },
+                { transform: `translate(${x + dx}px,${y + dy}px)`, opacity: 0 }], { duration: reduceMotion ? 3200 : 2300, easing: "cubic-bezier(.3,.2,.6,1)" });
+            anim.onfinish = () => s.remove();
+            s.querySelector(".nw-ss-hit").addEventListener("pointerdown", e => { e.stopPropagation(); anim.pause(); s.classList.add("caught"); openWish(); setTimeout(() => s.remove(), 900); });
+        }
+        function openWish() {
+            const w = note.querySelector(".nw-wish"); if (!w) return;
+            w.classList.add("open"); w.querySelector(".nw-wish-s").textContent = "";
+            setTimeout(() => w.querySelector("textarea").focus(), 350);
+        }
+        function setupWish() {
+            const w = note.querySelector(".nw-wish"), ta = w.querySelector("textarea"), st = w.querySelector(".nw-wish-s"), go = w.querySelector(".nw-wish-go");
+            const close = () => { w.classList.remove("open"); ta.value = ""; };
+            w.querySelector(".nw-wish-no").addEventListener("click", close);
+            w.addEventListener("submit", async e => {
+                e.preventDefault();
+                const wish = ta.value.trim(); if (!wish) { ta.focus(); return; }
+                const key = String((C.jukebox && C.jukebox.requestKey) || "").trim();
+                go.disabled = true; st.textContent = "sending it up…";
+                try {
+                    if (key) {
+                        const res = await fetch("https://api.web3forms.com/submit", {
+                            method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+                            body: JSON.stringify({ access_key: key, subject: "🌠 a wish on a shooting star", from_name: C.to || "your favourite person",
+                                message: `${C.to || "She"} caught a shooting star at ${wallOf(Date.now()).h}:${String(wallOf(Date.now()).mi).padStart(2, "0")} and wished:\n\n✦ ${wish}\n\n(sent from the night window in "${C.title || "our little book"}")` })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || data.success === false) throw new Error(data.message || res.status);
+                    }
+                    st.textContent = "it's up there now ♡";
+                    if (typeof popHearts === "function") popHearts(w, 6, { x: 50, y: [10, 60], size: [10, 16] });
+                    setTimeout(close, 2200);
+                } catch (err) { console.warn("wish failed:", err.message); st.textContent = "the stars didn't catch it, try again?"; }
+                go.disabled = false;
+            });
+        }
+
+        /* ---------- blow out the candle: goodnight ---------- */
+        function goodnight() {
+            const c = note.querySelector(".nw-candle");
+            if (c.classList.contains("out")) return;
+            c.classList.add("out"); clearTimeout(wishT);
+            note.querySelector(".nw-card").classList.add("dark");
+            setTimeout(() => note.classList.add("bye"), 1400);
+            setTimeout(hide, reduceMotion ? 2600 : 4600);
+        }
+
+        /* ---------- fireflies over the garden ---------- */
+        const garden = $("#garden");
+        if (garden && C.fireflies !== false) {
+            garden.classList.add("ff-host");
+            const ff = document.createElement("div"); ff.className = "fireflies"; ff.setAttribute("aria-hidden", "true");
+            ff.innerHTML = Array.from({ length: 22 }, () => {
+                const r = () => (Math.random() * 2 - 1);
+                return `<i style="left:${(4 + Math.random() * 92).toFixed(1)}%;top:${(20 + Math.random() * 72).toFixed(1)}%;--x1:${(r() * 40).toFixed(0)}px;--y1:${(r() * 30).toFixed(0)}px;--x2:${(r() * 40).toFixed(0)}px;--y2:${(r() * 30).toFixed(0)}px;--fd:${(9 + Math.random() * 9).toFixed(1)}s;--fb:${(1.8 + Math.random() * 2.4).toFixed(1)}s;--dl:${(-Math.random() * 12).toFixed(1)}s"></i>`;
+            }).join("");
+            garden.appendChild(ff);
+            // only animate them while the garden is on screen
+            if ("IntersectionObserver" in window)
+                new IntersectionObserver(es => es.forEach(e => garden.classList.toggle("ff-live", e.isIntersecting)), { rootMargin: "80px" }).observe(garden);
+            else garden.classList.add("ff-live");
+        }
+
+        /* ---------- a little moon that follows her cursor (or appears where she taps) ---------- */
+        if (C.moonCursor !== false) {
+            const m = document.createElement("div"); m.className = "moon-cursor"; m.setAttribute("aria-hidden", "true");
+            m.innerHTML = `<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A7 7 0 1 1 15 3z"/></svg>`;
+            document.body.appendChild(m);
+            let tx = -99, ty = -99, x = -99, y = -99, raf = 0, lastTrail = 0;
+            const trail = (px, py) => {
+                if (reduceMotion) return;
+                const t = document.createElement("span"); t.className = "moon-trail"; t.setAttribute("aria-hidden", "true");
+                t.style.left = px + "px"; t.style.top = py + "px"; document.body.appendChild(t); setTimeout(() => t.remove(), 1000);
+            };
+            const loop = () => {
+                x += (tx - x) * (reduceMotion ? 1 : .18); y += (ty - y) * (reduceMotion ? 1 : .18);
+                m.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+                raf = Math.abs(tx - x) + Math.abs(ty - y) > .3 ? requestAnimationFrame(loop) : 0;
+            };
+            addEventListener("pointermove", e => {
+                if (!on || e.pointerType !== "mouse") return;
+                tx = e.clientX + 14; ty = e.clientY + 16;
+                if (x < -50) { x = tx; y = ty; }
+                m.classList.add("show");
+                const now = performance.now(); if (now - lastTrail > 110) { lastTrail = now; trail(e.clientX + 18, e.clientY + 22); }
+                if (!raf) raf = requestAnimationFrame(loop);
+            }, { passive: true });
+            document.addEventListener("mouseleave", () => m.classList.remove("show"));
+            addEventListener("pointerdown", e => {
+                if (!on || e.pointerType === "mouse") return;
+                x = tx = e.clientX - 10; y = ty = e.clientY - 34;
+                m.style.transform = `translate(${x}px,${y}px)`;
+                m.classList.remove("tap"); void m.offsetWidth; m.classList.add("tap");
+                for (let i = 0; i < 3; i++) setTimeout(() => trail(e.clientX + (Math.random() * 30 - 15), e.clientY + (Math.random() * 20 - 30)), i * 90);
+            }, { passive: true });
         }
 
         // the moon's lit shape for its phase (0 = new, 90 = first quarter, 180 = full, 270 = last quarter)

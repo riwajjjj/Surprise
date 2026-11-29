@@ -4,10 +4,12 @@
 #night{position:fixed;inset:0;z-index:140;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 2.5s ease,visibility 2.5s;
     background:linear-gradient(180deg,rgba(16,20,52,.36),rgba(16,20,52,.2) 55%,rgba(16,20,52,.3))}
 html.night #night{opacity:1;visibility:visible;will-change:opacity}
-#night i{position:absolute;width:var(--ts);height:var(--ts);border-radius:50%;background:#fff6dc;box-shadow:0 0 6px 1px rgba(255,240,200,.75);
-    animation:twinkle var(--tw) ease-in-out var(--td) infinite alternate}
-html:not(.night) #night i{animation:none}
-@keyframes twinkle{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+#night i{position:absolute;width:var(--ts);height:var(--ts);border-radius:50%;background:#fff6dc;box-shadow:0 0 6px 1px rgba(255,240,200,.75)}
+#night .ng{position:absolute;inset:0;animation:twinkle 3.2s ease-in-out infinite alternate}
+#night .ng1{animation-duration:4.4s;animation-delay:-1.7s}
+#night .ng2{animation-duration:5.6s;animation-delay:-3.1s}
+html:not(.night) #night .ng{animation:none}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
 html.night #gardenSvg .g-night{opacity:1}
 html.night #gardenSvg .g-day{opacity:0}
 html.night #gardenSvg .sky0{stop-color:#1f2652}
@@ -85,3 +87,102 @@ html.night #gardenSvg .sky2{stop-color:#5b5576}
 .night-note .nw-cap::before{content:none}
 @media (prefers-reduced-motion:reduce){.nw-star,.nw-lit.fl,.nw-flag,.nw-cloud,.nw-shoot,.nw-candle i{animation:none}.nw-shoot{display:none}
     .nw-card,.nw-note{transition:opacity .3s ease}}
+
+/* ---------- late at night: lights going out ---------- */
+.nw-lit{transition:opacity 2.5s ease}
+.nw-lit.off{opacity:0!important;animation:none}
+
+/* ---------- the cat ---------- */
+.nw-scat{position:absolute;right:52px;bottom:12px;width:34px;height:auto;z-index:1;overflow:visible}
+.nw-scat-tail{transform-origin:29px 44px;animation:nw-tail 3.4s ease-in-out infinite alternate}
+@keyframes nw-tail{from{transform:rotate(-6deg)}to{transform:rotate(14deg)}}
+.nw-scat-eyes{transform-origin:20px 16px;animation:nw-blink 5.5s infinite}
+@keyframes nw-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.nw-rcat{animation:nw-walk 26s ease-in-out infinite}
+@keyframes nw-walk{0%,8%{transform:translateX(0)}46%,58%{transform:translateX(var(--dx))}96%,100%{transform:translateX(0)}}
+.nw-rcat-flip{transform-box:fill-box;transform-origin:50% 50%;animation:nw-turn 26s steps(1) infinite}
+@keyframes nw-turn{0%,52%{transform:scaleX(1)}52.01%,100%{transform:scaleX(-1)}}
+.nw-leg.a{animation:nw-step .5s steps(1) infinite}.nw-leg.b{animation:nw-step .5s steps(1) .25s infinite;opacity:0}
+@keyframes nw-step{0%{opacity:1}50%{opacity:0}}
+.nw-rcat-tail{transform-box:fill-box;transform-origin:100% 100%;animation:nw-tail 2.6s ease-in-out infinite alternate}
+
+/* ---------- the candle is a button now: tap it to blow it out ---------- */
+.nw-candle{border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nw-candle::after{content:"";position:absolute;inset:-16px -12px -4px}
+.nw-candle i{transition:opacity .5s ease,transform .5s ease}
+.nw-candle.out i{opacity:0;transform:scale(.2,.6) translateY(4px);animation:none}
+.nw-candle b{position:absolute;left:5px;bottom:28px;width:4px;height:4px;border-radius:50%;background:rgba(220,215,230,.55);opacity:0;filter:blur(1.5px)}
+.nw-candle.out b{animation:nw-smoke 2.4s ease-out .2s forwards}
+@keyframes nw-smoke{0%{opacity:.8;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(6px,-46px) scale(5)}}
+.nw-card .nw-window,.nw-card .nw-note,.nw-card .nw-sill{transition:filter 1.4s ease}
+.nw-card.dark .nw-window{filter:brightness(.45) saturate(.8)}
+.nw-card.dark .nw-sill,.nw-card.dark .nw-note{filter:brightness(.55)}
+.nw-card.dark .nw-hint,.nw-card.dark .nw-cap{opacity:0;transition:opacity .8s}
+.night-note.nw-on.bye{background:rgba(3,4,14,.94);transition:background 1.4s ease,opacity .7s ease}
+.night-note.bye .nw-card{opacity:0;transform:scale(.98);transition:opacity 1.2s ease,transform 1.2s ease}
+.night-note .nw-bye{position:absolute;left:0;right:0;top:50%;margin:0;transform:translateY(-50%);text-align:center;
+    font-size:clamp(40px,9vw,64px);color:#f3ecdc;opacity:0;pointer-events:none;transition:opacity 1.2s ease .5s;text-shadow:0 0 24px rgba(255,220,150,.35)}
+.night-note .nw-bye::before{content:none}
+.night-note.bye .nw-bye{opacity:1}
+
+.night-note .nw-hint{flex:none;margin:4px 0 0;text-align:center;font-size:17px;color:#e8dff0;opacity:.62;line-height:1.2}
+.night-note .nw-hint::before{content:none}
+
+/* ---------- shooting stars + wishes ---------- */
+.nw-ss-hit{cursor:pointer;pointer-events:all}
+.nw-ss.caught circle:not(.nw-ss-hit){animation:nw-caught .9s ease-out forwards}
+@keyframes nw-caught{to{transform:scale(6);opacity:0}}
+.nw-wish{position:absolute;z-index:4;left:50%;top:22%;width:min(300px,84%);padding:14px 16px 12px;background:#fbf6ec;background-image:var(--grain,none);
+    color:#2b2230;box-shadow:0 18px 30px -10px rgba(0,0,0,.6);transform:translate(-50%,10px) rotate(-1.5deg);opacity:0;visibility:hidden;
+    transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1),visibility .4s}
+.nw-wish.open{opacity:1;visibility:visible;transform:translate(-50%,0) rotate(-1.5deg)}
+.night-note .nw-wish p{flex:none;margin:0}
+.night-note .nw-wish p::before{content:none}
+.night-note .nw-wish-t{font-size:26px;color:var(--cherry);margin-bottom:4px}
+.nw-wish textarea{width:100%;resize:none;border:0;border-bottom:1.5px dashed rgba(138,28,46,.4);background:transparent;font-size:22px;line-height:1.2;color:#2b2230;outline:none;padding:2px 0}
+.nw-wish-row{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.nw-wish-row button{font-size:12.5px;letter-spacing:.04em;padding:7px 10px;border-radius:3px}
+.nw-wish-no{color:#7a6f7e}
+.nw-wish-go{background:#1f2444;color:#fbf3d6}
+.nw-wish-go:disabled{opacity:.5}
+.night-note .nw-wish-s{font-size:12px;margin-top:6px;min-height:1em;color:#5a4f5e}
+
+/* ---------- the moon tab on the left edge, to open the window again ---------- */
+.nw-tab{position:fixed;z-index:139;left:0;top:50%;width:34px;height:42px;margin-top:-21px;border-radius:0 10px 10px 0;
+    background:#1f2444;box-shadow:0 6px 14px -4px rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;
+    transform:translateX(-110%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+html.night .nw-tab{transform:none}
+.nw-tab svg{width:18px;height:18px;fill:var(--butter);filter:drop-shadow(0 0 4px rgba(246,231,168,.6))}
+.nw-tab:hover{width:40px}
+
+/* ---------- fireflies over the garden ---------- */
+.ff-host{position:relative}
+.fireflies{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 2s ease;overflow:hidden;max-width:none!important;margin:0!important}
+html.night .fireflies{opacity:1}
+.fireflies i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a0;
+    box-shadow:0 0 6px 2px rgba(255,236,120,.8),0 0 16px 6px rgba(255,220,90,.25);
+    animation:ff-move var(--fd) ease-in-out var(--dl) infinite alternate,ff-blink var(--fb) ease-in-out var(--dl) infinite alternate}
+html:not(.night) .fireflies i,.ff-host:not(.ff-live) .fireflies i{animation:none}
+.ff-host:not(.ff-live) .fireflies{display:none}
+@keyframes ff-move{0%{transform:translate(0,0)}50%{transform:translate(var(--x1),var(--y1))}100%{transform:translate(var(--x2),var(--y2))}}
+@keyframes ff-blink{0%,30%{opacity:.1}70%,100%{opacity:1}}
+
+/* ---------- moon cursor ---------- */
+.moon-cursor{position:fixed;left:0;top:0;z-index:9998;width:20px;height:20px;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.moon-cursor svg{width:100%;height:100%;fill:#fbefb8;filter:drop-shadow(0 0 5px rgba(255,236,160,.8))}
+html.night .moon-cursor.show{opacity:.95}
+html.night .moon-cursor.tap{animation:mc-tap 1.4s ease forwards}
+@keyframes mc-tap{0%{opacity:0;scale:.6}15%{opacity:1;scale:1}70%{opacity:1}100%{opacity:0}}
+html:not(.night) .moon-cursor{display:none}
+.moon-trail{position:fixed;z-index:9997;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;
+    background:#fff6d0;box-shadow:0 0 6px 1px rgba(255,236,160,.8);animation:mc-trail 1s ease-out forwards}
+@keyframes mc-trail{to{opacity:0;transform:translateY(10px) scale(.3)}}
+html:not(.night) .moon-trail{display:none}
+
+@media (max-width:420px){.nw-scat{right:42px;width:28px}.night-note .nw-hint{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.nw-scat-tail,.nw-scat-eyes,.nw-rcat,.nw-rcat-flip,.nw-leg,.nw-rcat-tail,.fireflies i{animation:none!important}.nw-leg.b{opacity:0}}
+
+/* the old plain-note style sizes every button in the note to 32px: undo that for the window's own buttons */
+.night-note .nw-candle{width:14px;height:26px;font-size:0;color:inherit}
+.night-note .nw-wish-row button{width:auto;height:auto;font-size:12.5px;white-space:nowrap}
+.night-note .nw-wish-no{color:#7a6f7e}.night-note .nw-wish-go{color:#fbf3d6}

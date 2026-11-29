@@ -81,9 +81,25 @@ window.CONFIG = {
     garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
+    // HIDDEN HEARTS: 7 little hearts hidden around the book. When she's found them all, this secret letter unlocks.
+    // Write it in your own words (a blank line = a new paragraph). on: false = no hidden hearts.
+    hiddenHearts: {
+        on: true,
+        title: "you found them all",
+        letter: `i hid seven little hearts in here, in corners i wasn't sure anyone would ever look.
+
+and you looked. you found every single one. that's the thing about you, you notice the small stuff, the stuff most people scroll right past.
+
+so here's the secret you earned: you make the ordinary days feel like something worth keeping. i didn't know being close to someone could feel this easy. you make me want to be gentler, braver, better, and i don't think you even know you do it. this whole little book is just me trying to hold on to every piece of us.
+
+thank you for being my favourite person to hide things for.`
+    },
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
     nightWindow: true,                   // the goodnight note comes as a little window: Kathmandu at night, the real moon right now, your note on the sill (false = just the plain note)
+    nightCat: true,                      // some nights a little cat sits on the window sill or walks along a rooftop (false = no cat)
+    fireflies: true,                     // fireflies over the garden at night (false to hide)
+    moonCursor: true,                    // at night a little moon follows her cursor, or pops up where she taps (false to hide)
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
     // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.
