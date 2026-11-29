@@ -31,13 +31,13 @@ html.night .m-doodle{opacity:.5}
 
 /* ---------- film grain ---------- */
 .film-grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:9999;pointer-events:none;
-    background-image:var(--fg);background-size:200px 200px;opacity:.55;
+    background-image:var(--fg);background-size:200px 200px;opacity:.4;
     animation:fg-shift 1.1s steps(6) infinite}
 @keyframes fg-shift{
     0%{transform:translate(0,0)}       20%{transform:translate(-3%,2%)}
     40%{transform:translate(2%,-4%)}   60%{transform:translate(-4%,-1%)}
     80%{transform:translate(3%,3%)}    100%{transform:translate(0,0)}
 }
-html.night .film-grain{opacity:.35}
+html.night .film-grain{opacity:.25}
 @media (prefers-reduced-motion:reduce){.film-grain{animation:none}.m-doodle{animation:none}}
 @media print{.film-grain,.m-doodles{display:none}}
