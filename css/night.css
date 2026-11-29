@@ -23,3 +23,65 @@ html.night #gardenSvg .sky2{stop-color:#5b5576}
 .night-note p::before{content:"☾ ";color:var(--butter)}
 .night-note button{flex:none;width:32px;height:32px;color:#c9c2b8;font-size:22px;line-height:1}
 .night-note button:hover{color:#fff}
+
+/* ---------- the Kathmandu window (js/night.js), shown instead of the plain note ---------- */
+.night-note.nw-on{inset:0;left:0;top:0;width:auto;transform:none;clip-path:none;background:rgba(6,8,26,.55);box-shadow:none;
+    padding:max(16px,env(safe-area-inset-top,0px)) 14px 16px;display:flex;align-items:center;justify-content:center;
+    transition:opacity .7s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.night-note.nw-on.in{transform:none}
+.nw-card{position:relative;width:min(480px,92vw);padding-bottom:6px;transform:translateY(22px) scale(.97);opacity:0;
+    transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s ease}
+.night-note.in .nw-card{transform:none;opacity:1}
+
+/* the window: wooden frame, four panes, a bit of glass shine */
+.nw-window{position:relative;aspect-ratio:300/230;border:11px solid #6a472b;border-bottom-width:9px;border-radius:7px 7px 2px 2px;overflow:hidden;
+    background:#0b1031;box-shadow:0 0 0 2px #4a2f1b,inset 0 0 18px rgba(0,0,0,.55),0 30px 60px -20px rgba(0,0,0,.7);
+    border-image:linear-gradient(160deg,#7d5634,#5b3b22 55%,#6f4b2d) 1}
+.nw-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nw-bar{position:absolute;background:linear-gradient(90deg,#5b3b22,#7a5332 50%,#5b3b22);box-shadow:0 0 4px rgba(0,0,0,.5)}
+.nw-bar.v{top:0;bottom:0;left:50%;width:8px;margin-left:-4px}
+.nw-bar.h{left:0;right:0;top:36%;height:8px;margin-top:-4px;background:linear-gradient(180deg,#5b3b22,#7a5332 50%,#5b3b22)}
+.nw-glass{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.07) 24%,transparent 31%,transparent 58%,rgba(255,255,255,.05) 63%,transparent 68%)}
+
+/* the sill, the candle, your note */
+.nw-sill{position:relative;height:16px;margin:0 -16px;border-radius:3px;
+    background:linear-gradient(180deg,#8a6040,#6a472b 45%,#4f331e);box-shadow:0 10px 18px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.nw-candle{position:absolute;right:30px;bottom:10px;width:14px;height:26px}
+.nw-candle::before{content:"";position:absolute;left:0;bottom:0;width:14px;height:26px;border-radius:3px 3px 2px 2px;
+    background:linear-gradient(90deg,#e9dcc0,#fbf3e1 45%,#d9c9a8)}
+.nw-candle i{position:absolute;left:3px;bottom:26px;width:8px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 70%,#fff8d8,#ffd070 45%,#ff8a3a 80%,transparent 82%);
+    box-shadow:0 0 14px 6px rgba(255,190,90,.35),0 0 40px 18px rgba(255,170,80,.14);transform-origin:50% 100%;animation:nw-flame 1.6s ease-in-out infinite alternate}
+@keyframes nw-flame{0%{transform:scale(1) rotate(-2deg)}40%{transform:scale(.92,1.06) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
+
+.nw-note{position:absolute;left:24px;bottom:7px;width:min(230px,60%);padding:12px 14px 12px;
+    background:#fbf6ec;background-image:var(--grain,none);color:#2b2230;transform:rotate(-4deg);transform-origin:0 100%;
+    box-shadow:0 8px 14px -6px rgba(0,0,0,.55);clip-path:polygon(0 2%,100% 0,99% 97%,2% 100%);
+    opacity:0;translate:0 -18px;transition:opacity .6s ease .7s,translate .7s cubic-bezier(.3,1.4,.5,1) .7s}
+.night-note.in .nw-note{opacity:1;translate:0 0}
+.night-note .nw-note p{margin:0;flex:none;font-size:clamp(19px,4.6vw,23px);line-height:1.12}
+.night-note .nw-note p::before{content:"☾ ";color:var(--cherry)}
+.nw-note .washi{position:absolute;top:-7px;left:50%;width:46px;height:14px;margin-left:-23px;transform:rotate(3deg);opacity:.85}
+.night-note .nw-cap{flex:none;margin:16px 0 0;text-align:center;font-size:11.5px;letter-spacing:.06em;color:#cfc8de;opacity:.8;line-height:1.5}
+
+.nw-x{position:absolute;z-index:3;top:-12px;right:-12px;width:34px;height:34px;border-radius:50%;
+    background:#1f2444;color:#e8e1f0;font-size:20px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.nw-x:hover{background:#2c335c}
+
+/* things moving outside */
+.nw-star{fill:#fff6dc;animation:nw-tw var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes nw-tw{from{opacity:.2}to{opacity:1}}
+.nw-lit.fl{animation:nw-fl 9s steps(1) var(--d) infinite}
+@keyframes nw-fl{0%,62%{opacity:inherit}63%,79%{opacity:0}80%,100%{opacity:inherit}}
+.nw-flag{transform-box:fill-box;transform-origin:50% 0;animation:nw-flap 2.4s ease-in-out var(--d) infinite alternate}
+@keyframes nw-flap{from{transform:skewX(-8deg)}to{transform:skewX(8deg)}}
+.nw-cloud{animation:nw-drift 70s linear infinite}
+@keyframes nw-drift{from{transform:translate(-40px,58px)}to{transform:translate(330px,50px)}}
+.nw-shoot{opacity:0;stroke-dasharray:28;stroke-dashoffset:28;animation:nw-shoot 11s ease-out 4s infinite}
+@keyframes nw-shoot{0%{opacity:0;stroke-dashoffset:28;transform:translate(0,0)}2%{opacity:1}6%{opacity:0;stroke-dashoffset:-28;transform:translate(-30px,12px)}100%{opacity:0}}
+
+@media (max-width:420px){.nw-note{width:66%;left:16px}}
+.night-note .nw-cap::before{content:none}
+@media (prefers-reduced-motion:reduce){.nw-star,.nw-lit.fl,.nw-flag,.nw-cloud,.nw-shoot,.nw-candle i{animation:none}.nw-shoot{display:none}
+    .nw-card,.nw-note{transition:opacity .3s ease}}

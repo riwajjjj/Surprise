@@ -83,6 +83,7 @@ window.CONFIG = {
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
+    nightWindow: true,                   // the goodnight note comes as a little window: Kathmandu at night, the real moon right now, your note on the sill (false = just the plain note)
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
     // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.
