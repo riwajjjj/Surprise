@@ -32,8 +32,8 @@
    Tip: every empty photo on the site says "config.js → ..." to show which line it is.
    ===================================================================== */
 window.CONFIG = {
-    password: "0710",                    // set to "" to remove the lock
-    passwordHint: "the day we first got together (day · month)",   // a 4-number password shows as a little combination lock
+    password: "1309",                    // set to "" to remove the lock
+    passwordHint: "kulekhani (day · month)",   // a 4-number password shows as a little combination lock
     wrongAnswers: ["nope ♡ try again", "think harder, i’ll wait", "hmm, do you not remember?? 😤"],   // shown one by one on wrong tries
     lastHint: "it’s the night you said yes (00:55) ♡",   // shown after all the wrong answers above
     postmarkCity: "KATHMANDU",           // the postmark on the envelope
