@@ -78,7 +78,7 @@ window.CONFIG = {
         timeZone: "Asia/Kathmandu",
         notes: []                        // optional extra notes beside your chart
     },
-    showLetters: false,                  // the "open when…" letters section (false = temporarily hide it; its hidden heart is dropped too)
+    showLetters: true,                  // the "open when…" letters section (false = temporarily hide it; its hidden heart is dropped too)
     garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
@@ -87,7 +87,13 @@ window.CONFIG = {
     hiddenHearts: {
         on: true,
         title: "you found them all",
-        letter: ``
+        letter: `i hid seven little hearts in here, in corners i wasn't sure anyone would ever look.
+
+        and you looked. you found every single one. that's the thing about you, you notice the small stuff, the stuff most people scroll right past.
+
+        so here's the secret you earned: you make the ordinary days feel like something worth keeping. i didn't know being close to someone could feel this easy. you make me want to be gentler, braver, better, and i don't think you even know you do it. this whole little book is just me trying to hold on to every piece of us.
+
+        thank you for being my favourite person to hide things for.`
     },
     nightMode: true,                     // after 8pm (Kathmandu time) the site dims, stars come out and a goodnight note pops up once a night (false = off)
     nightNote: "it’s late. go to sleep, i’ll still be here tomorrow ♡",
