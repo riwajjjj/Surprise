@@ -92,7 +92,8 @@
             setIdx(d, d.idx + dir, true);
             d.el.setAttribute("aria-valuenow", d.v);
             clearTimeout(d.t); d.t = setTimeout(() => setIdx(d, 10 + d.v, false), 300);
-            if (dials.map(x => x.v).join("") === PASS) success();
+            // deliberate input: turning the dials never opens the lock by itself, she has to press the seal (or Enter)
+            if (msg.textContent) msg.textContent = "";
         }
         function setTo(d, v) { const diff = ((v - d.v) + 10) % 10; if (diff) step(d, diff <= 5 ? diff : diff - 10); }
         if (useCombo) {
