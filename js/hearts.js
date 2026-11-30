@@ -16,6 +16,8 @@
         ["garden",    "#garden",    "left:6%;bottom:9%"],
         ["letters",   "#letters",   "right:28%;bottom:4%"]
     ];
+    // a section that's switched off (e.g. showLetters: false) can't hold a heart, so it doesn't count toward the total
+    for (let i = SPOTS.length - 1; i >= 0; i--) { const h = $(SPOTS[i][1]); if (h && h.hidden) SPOTS.splice(i, 1); }
     const KEY = "hiddenHearts", total = SPOTS.length;
     if (TEST.get("hearts") === "reset") try { localStorage.removeItem(KEY); } catch (e) {}
     let found = [];

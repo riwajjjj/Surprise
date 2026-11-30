@@ -2,6 +2,8 @@
 
 const openLetter = (() => {
     /* ---------- envelopes: the flap lifts and the letter slides out ---------- */
+    // config.js → showLetters: false hides the whole "open when…" section (and its hidden heart)
+    if (C.showLetters === false) { $("#letters").hidden = true; return () => {}; }
     const box = $("#letterBox"), stage = $("#stage");
     let opened = {}; try { opened = JSON.parse(localStorage.getItem("opened") || "{}"); } catch (e) {}
     const envColors = ["#e8d3b2", "#dfc6a5", "#ebc3cb"];
