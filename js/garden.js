@@ -12,7 +12,8 @@
         const monthStart = k => { const f = new Date(Date.UTC(SY, SM + k, 1)), y = f.getUTCFullYear(), mo = f.getUTCMonth();
             return dayNum(y, mo, Math.min(SD, new Date(Date.UTC(y, mo + 1, 0)).getUTCDate())); };
         const planted = T => { let n = 1; while (monthStart(n) <= T) n++; return n; };          // how many tulips are in the pot
-        const grow = (i, T) => clamp((T - monthStart(i)) / (monthStart(i + 1) - monthStart(i)));
+        // a tulip grows all month but stays a closed bud (.74); it only opens (to 1) at the moment it blooms
+        const grow = (i, T) => { const g = clamp((T - monthStart(i)) / (monthStart(i + 1) - monthStart(i))); return g >= 1 ? 1 : .74 * g; };
         const ddmm = k => { const f = new Date(monthStart(k) * 864e5); return `${pad(f.getUTCDate())}.${pad(f.getUTCMonth() + 1)}`; };
         const clamp = t => t < 0 ? 0 : t > 1 ? 1 : t;
         const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -195,7 +196,7 @@
             const d = days();
             if (d < 0) { sec.hidden = true; return; }
             const T = startDay + d, n = planted(T), s = grow(n - 1, T), fb = freshBloom(T);
-            const stage = s < .26 ? "just a little sprout" : s < .45 ? "a tiny green bud" : s < .74 ? "a bud getting its colour" : "almost blooming";
+            const stage = s < .26 ? "just a little sprout" : s < .45 ? "a tiny green bud" : s < .66 ? "a bud getting its colour" : "almost blooming";
             if (hold >= 0) {
                 $("#gardenCap").textContent = `tulip no. ${hold + 1} is opening…`;
                 $("#gardenSub").textContent = `tap to watch ♡`;
