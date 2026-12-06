@@ -85,7 +85,7 @@ window.CONFIG = {
     // To watch it yourself before she does: open the site with ?bloomin=20 at the end of the address (it opens in 20 seconds).
     bloomNotes: [
         "one month of us ♡",
-        "two months ago, at 00:55, u said yes. i've loved u a little more every minute since ♡",
+        "two months ago, at 12:55, u said yes. i've loved u a little more every minute since ♡",
     ],
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
