@@ -80,6 +80,13 @@ window.CONFIG = {
     },
     showLetters: true,                  // the "open when…" letters section (false = temporarily hide it; its hidden heart is dropped too)
     garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
+    // what she sees when each tulip opens (at your 'sinceTime', e.g. 00:55 on the 7th). First line = tulip no. 1, second = no. 2, …
+    // A missing line just says "three months of us ♡". Write your own ♡
+    // To watch it yourself before she does: open the site with ?bloomin=20 at the end of the address (it opens in 20 seconds).
+    bloomNotes: [
+        "one month of us ♡",
+        "two months of us. still my favourite person ♡",
+    ],
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
     // HIDDEN HEARTS: 7 little hearts hidden around the book. When she's found them all, this secret letter unlocks.

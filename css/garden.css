@@ -30,3 +30,52 @@
     .garden-log-title{text-align:center}
     .garden-log .m-tag:nth-child(odd){margin-left:0}
 }
+/* ---------- the bloom: a tulip opening on your monthly anniversary ---------- */
+#gardenSvg .g-tw{transform-box:fill-box;transform-origin:center;animation:gTw 2.6s ease-in-out var(--d,0s) infinite}
+@keyframes gTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* the bud is ready: the card glows and asks to be watched */
+.garden.ready{cursor:pointer;animation:gReady 2.4s ease-in-out infinite}
+@keyframes gReady{0%,100%{box-shadow:0 1px 2px rgba(40,25,15,.15),0 22px 30px -20px rgba(40,25,15,.55),0 0 0 0 rgba(255,214,150,0)}
+    50%{box-shadow:0 1px 2px rgba(40,25,15,.15),0 22px 30px -20px rgba(40,25,15,.55),0 0 34px 6px rgba(255,214,150,.75)}}
+.garden.ready .garden-sub{color:var(--cherry);animation:gBlink 1.6s ease-in-out infinite}
+@keyframes gBlink{50%{opacity:.45}}
+
+html.bloom-open{overflow:hidden}
+.bloom-stage{position:fixed;inset:0;z-index:170;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;
+    background:radial-gradient(ellipse at 50% 46%,rgba(46,30,62,.9),rgba(10,8,22,.97) 70%);color:#fbeee4;text-align:center;
+    opacity:0;transition:opacity .8s ease;overflow:hidden;cursor:default}
+.bloom-stage.on{opacity:1}
+.bloom-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
+    background:radial-gradient(circle at 50% 44%,rgba(255,200,170,.35),rgba(224,122,143,.12) 34%,transparent 62%)}
+.bloom-stage.open::before{opacity:1}
+.bloom-sky{position:absolute;inset:0;pointer-events:none}
+.bloom-sky i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:#fff6dc;opacity:.2;animation:bTw 3.4s ease-in-out var(--d) infinite}
+@keyframes bTw{50%{opacity:.9}}
+.bloom-kicker{position:relative;margin:0;font-size:13px;letter-spacing:.3em;opacity:.65}
+.bloom-hush{position:relative;margin:0 0 8px;font-size:26px;color:#f3c9d2;transition:opacity 1s ease}
+.bloom-stage.open .bloom-hush{opacity:0}
+.bloom-slot{position:relative;z-index:1}
+.bloom-slot .garden{width:min(400px,84vw,calc(100dvh - 290px));min-width:220px;margin:0;padding:12px 12px 14px;transform:rotate(-1deg) scale(.92);
+    transition:transform 1.4s cubic-bezier(.2,.8,.2,1),box-shadow 2s ease;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.bloom-stage.on .bloom-slot .garden{transform:rotate(-1deg) scale(1)}
+.bloom-stage.open .bloom-slot .garden{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 70px 10px rgba(255,205,160,.35)}
+.bloom-slot .garden-cap,.bloom-slot .garden-sub{display:none}
+.bloom-title,.bloom-note,.bloom-seed,.bloom-close{position:relative;z-index:2;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
+.bloom-title{margin:14px 0 0;font-size:clamp(34px,8vw,48px);line-height:1;font-weight:400;color:#ffd7df;text-shadow:0 2px 18px rgba(255,140,170,.5)}
+.bloom-note{max-width:min(440px,88vw);margin:4px 0 0;font-size:24px;line-height:1.2;transition-delay:.7s}
+.bloom-seed{margin:8px 0 0;font-size:12px;opacity:0;transition-delay:1.9s}
+.bloom-stage.open .bloom-title,.bloom-stage.open .bloom-note{opacity:1;transform:none}
+.bloom-stage.open .bloom-seed{opacity:.6;transform:none}
+.bloom-close{margin-top:14px;padding:6px 20px 8px;border:1.5px solid rgba(255,215,223,.55);border-radius:999px;background:transparent;color:#ffd7df;font-size:22px;cursor:pointer;pointer-events:none}
+.bloom-stage.done .bloom-close{opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+.bloom-stage.done{cursor:pointer}
+.bloom-burst{position:absolute;left:50%;top:40%;width:0;height:0;z-index:3;pointer-events:none}
+@media (max-height:620px){.bloom-hush,.bloom-kicker{display:none}.bloom-title{margin-top:8px}}
+
+/* the moment it happens while she's somewhere else on the page */
+.bloom-toast{position:fixed;z-index:165;left:50%;top:max(16px,env(safe-area-inset-top,0px));padding:10px 18px 12px;border:0;border-radius:4px;
+    background:#fbf6ec;color:var(--cherry);font-size:22px;cursor:pointer;box-shadow:0 14px 30px -12px rgba(40,25,15,.55);
+    transform:translate(-50%,-140%) rotate(-1.5deg);transition:transform .7s cubic-bezier(.2,.9,.25,1.2)}
+.bloom-toast.on{transform:translate(-50%,0) rotate(-1.5deg)}
+.bloom-toast span{display:inline-block;animation:gBob 1.2s ease-in-out infinite}
+@keyframes gBob{50%{transform:translateY(4px)}}
