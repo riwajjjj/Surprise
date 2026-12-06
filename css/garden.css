@@ -42,8 +42,8 @@
 
 html.bloom-open{overflow:hidden}
 .bloom-stage{position:fixed;inset:0;z-index:170;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;
-    background:radial-gradient(ellipse at 50% 46%,rgba(46,30,62,.9),rgba(10,8,22,.97) 70%);color:#fbeee4;text-align:center;
-    opacity:0;transition:opacity .8s ease;overflow:hidden;cursor:default}
+    background:radial-gradient(ellipse at 50% 46%,#2e1e3e,#0a0816 70%);color:#fbeee4;text-align:center;
+    opacity:0;transition:opacity .8s ease;overflow-x:hidden;overflow-y:auto;cursor:default;justify-content:safe center}
 .bloom-stage.on{opacity:1}
 .bloom-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
     background:radial-gradient(circle at 50% 44%,rgba(255,200,170,.35),rgba(224,122,143,.12) 34%,transparent 62%)}
@@ -55,7 +55,7 @@ html.bloom-open{overflow:hidden}
 .bloom-hush{position:relative;margin:0 0 8px;font-size:26px;color:#f3c9d2;transition:opacity 1s ease}
 .bloom-stage.open .bloom-hush{opacity:0}
 .bloom-slot{position:relative;z-index:1}
-.bloom-slot .garden{width:min(400px,84vw,calc(100dvh - 290px));min-width:220px;margin:0;padding:12px 12px 14px;transform:rotate(-1deg) scale(.92);
+.bloom-slot .garden{width:min(400px,84vw,calc(100vh - 330px));width:min(400px,84vw,calc(100dvh - 330px));min-width:200px;margin:0;padding:12px 12px 14px;transform:rotate(-1deg) scale(.92);
     transition:transform 1.4s cubic-bezier(.2,.8,.2,1),box-shadow 2s ease;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
 .bloom-stage.on .bloom-slot .garden{transform:rotate(-1deg) scale(1)}
 .bloom-stage.open .bloom-slot .garden{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 70px 10px rgba(255,205,160,.35)}
@@ -70,11 +70,12 @@ html.bloom-open{overflow:hidden}
 .bloom-stage.done .bloom-close{opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
 .bloom-stage.done{cursor:pointer}
 .bloom-burst{position:absolute;left:50%;top:40%;width:0;height:0;z-index:3;pointer-events:none}
-@media (max-height:620px){.bloom-hush,.bloom-kicker{display:none}.bloom-title{margin-top:8px}}
+@media (max-height:700px){.bloom-hush{display:none}.bloom-title{margin-top:8px;font-size:34px}.bloom-note{font-size:20px}.bloom-close{margin-top:10px}}
+@media (max-height:540px){.bloom-kicker{display:none}}
 
 /* the moment it happens while she's somewhere else on the page */
-.bloom-toast{position:fixed;z-index:165;left:50%;top:max(16px,env(safe-area-inset-top,0px));padding:10px 18px 12px;border:0;border-radius:4px;
-    background:#fbf6ec;color:var(--cherry);font-size:22px;cursor:pointer;box-shadow:0 14px 30px -12px rgba(40,25,15,.55);
+.bloom-toast{position:fixed;z-index:165;left:50%;top:max(16px,env(safe-area-inset-top,0px));width:max-content;max-width:calc(100vw - 28px);padding:8px 16px 10px;border:0;border-radius:4px;
+    background:#fbf6ec;color:var(--cherry);font-size:clamp(16px,4.4vw,22px);line-height:1.2;cursor:pointer;box-shadow:0 14px 30px -12px rgba(40,25,15,.55);
     transform:translate(-50%,-140%) rotate(-1.5deg);transition:transform .7s cubic-bezier(.2,.9,.25,1.2)}
 .bloom-toast.on{transform:translate(-50%,0) rotate(-1.5deg)}
 .bloom-toast span{display:inline-block;animation:gBob 1.2s ease-in-out infinite}

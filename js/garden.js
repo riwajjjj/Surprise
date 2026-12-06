@@ -171,7 +171,7 @@
         function draw(p) {
             const T = nowT(), n = planted(T), shown = Math.min(n, MAXT);
             let t = "";
-            for (let i = shown - 1; i >= 0; i--) {                       // back tulips first, the newest one in front
+            for (let i = 0; i < shown; i++) {                            // oldest first, so the newest one is in front
                 let s = n > MAXT ? 1 : grow(i, T);
                 if (i === hold) s = .74;                                  // a closed, coloured bud, waiting
                 if (ov && ov[i] != null) s = ov[i];
@@ -224,7 +224,7 @@
         function chime() {
             try {
                 const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-                const a = new A();
+                const a = new A(); if (a.state === "suspended" && a.resume) a.resume();
                 [1318.5, 1568, 1975.5, 2637, 3136].forEach((hz, k) => {
                     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + .05 + k * .13;
                     o.type = "sine"; o.frequency.value = hz;
@@ -238,7 +238,7 @@
         function reveal() {
             if (hold < 0 || running) return;
             const bi = hold, k = bi + 1, pi = SLOTS[bi][2];
-            running = true; store.set(k);
+            running = true;
             clearTimeout(cueTimer); card.classList.remove("ready");
             const T = nowT(), n = planted(T), seed = k < Math.min(n, MAXT) ? k : -1, seedS = seed >= 0 ? grow(seed, T) : 0;
             if (reduceMotion) { hold = -1; running = false; draw(1); caption(); return; }
@@ -283,7 +283,7 @@
                 fx.rays = .7 * sm((t - 3.4) / 3) - (burst ? .35 * sm((t - 7.5) / 2) : 0); fx.rot = t * 7;
                 // 3. full bloom: a burst of petals and hearts, and a little chime
                 if (!burst && t >= 7) {
-                    burst = true; st.classList.add("open"); sparkles(bi); chime();
+                    burst = true; store.set(k); st.classList.add("open"); sparkles(bi); chime();
                     const P = PAL[pi];
                     popHearts(st.querySelector(".bloom-burst"), 46, { x: 220, y: [60, 330], spin: 120, step: .018, size: [14, 30],
                         petal: q => q % 3 !== 0, colors: [P[1], P[2], P[3], "#ebc3cb", "#e07a8f", P[2]] });
@@ -300,14 +300,15 @@
                 if (!closable || !alive) return;
                 st.classList.remove("on");
                 setTimeout(() => {
-                    alive = false; running = false; ov = null; wobI = -1;
+                    alive = false; running = false; ov = null; wobI = -1; removeEventListener("keydown", onKey);
                     ph.parentNode.insertBefore(card, ph); ph.remove(); st.remove();
                     document.documentElement.classList.remove("bloom-open");
                     draw(1); caption();
                 }, 700);
             }
             st.addEventListener("click", close);
-            addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); if (!alive) removeEventListener("keydown", k); } });
+            const onKey = e => { if (e.key === "Escape") close(); };
+            addEventListener("keydown", onKey);
         }
 
         // the moment it happens with the site open somewhere else: a little note to come and see
