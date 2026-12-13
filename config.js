@@ -309,6 +309,6 @@ window.CONFIG = {
     // on: true = armed, false = off (no countdown, site stays).  at = the deadline (+05:45 = Nepal time).
     selfDestruct: {
         on: true,
-        at: "2026-12-13T20:41:00+05:45"
+        at: "2026-12-13T20:45:00+05:45"
     }
 };
