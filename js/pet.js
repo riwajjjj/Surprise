@@ -1,8 +1,8 @@
 /* pet.js: the little cat at the end of the book, and the book that falls asleep.
 
    THE CAT (config.js → pet)
-   - sleeps on a knitted cushion at the very end, breathing, with little z's floating up
-   - wakes up when she scrolls to it: ears twitch, a yawn, sleepy eyes, then "mrrp? oh hi ♡"
+   - lives on a knitted cushion in the bottom-left corner once the book is open (on a phone, on top of the music player)
+   - slides in asleep, breathing, with little z's floating up, then wakes: ears twitch, a yawn, sleepy eyes, "mrrp? oh hi ♡"
    - awake, its eyes follow her cursor (or her finger); it blinks, twitches its ears, swishes its tail,
      and now and then slow-blinks at her (how cats say "i love you")
    - pet it (stroke it with the mouse or a finger): happy ^ ^ eyes, it purrs (a real purr, and a soft buzz on her phone),
@@ -10,7 +10,7 @@
    - tap it: a boop ("mrrp!")
    - at night (night mode) it curls up into a ball; petting it then only gets one sleepy eye and "mm… five more minutes"
    - on special days (your milestones, her birthday) it wears a tiny party hat
-   - if she leaves it alone (scrolls away), it falls back asleep
+   - if she's quiet for a while (40 seconds, pet.dozeAfter) it dozes off, and wakes up when she moves again
 
    THE BOOK FALLS ASLEEP (config.js → naps, napAfter)
    - if she leaves the page alone for a minute, everything dims softly, z's float up, and the counter's digits yawn
@@ -31,7 +31,7 @@
     /* ======================================================================
        THE CAT
        ====================================================================== */
-    if (P && $("footer")) pet = (function cat() {
+    if (P) pet = (function cat() {
         const L = Object.assign({
             wake: ["mrrp? oh hi ♡", "*yawns* hi you", "oh! it's you ♡", "you came back ♡"],
             boop: ["mrrp!", "boop ♡", "hehe", "mrrrow?", "that's my nose"],
@@ -141,12 +141,12 @@
 </svg>`;
 
         const el = document.createElement("div");
-        el.className = "pet sleep";
+        el.className = "pet sleep away";
         el.dataset.eyes = "closed";
         el.innerHTML = `<p class="hand pet-say" aria-live="polite"></p><div class="pet-zz" aria-hidden="true"></div>
             <button type="button" class="pet-hit" aria-label="${esc(P.name)}, a little cat. Pet her ♡">${svg}</button>
             <span class="pet-tag" aria-hidden="true"><span class="pet-tag-hole"></span><span class="hand">${esc(P.name)}</span></span>`;
-        $("footer").appendChild(el);
+        document.body.appendChild(el);
 
         const hit = el.querySelector(".pet-hit"), svgEl = el.querySelector(".pet-svg"),
             say = el.querySelector(".pet-say");
@@ -157,7 +157,7 @@
         /* ---------- state ---------- */
         let awake = false, busy = false, petting = false, napping = false;
         let affection = 0, lastPet = 0, strokeLen = 0, lastXY = null, said = {more: false, love: false};
-        let visible = false, sleepT = 0, idleT = 0, sayT = 0, lastLook = 0;
+        let visible = false, idleT = 0, sayT = 0, lastLook = 0, lastInput = Date.now();
 
         const setEyes = m => {
             el.dataset.eyes = m;
@@ -401,7 +401,6 @@
         function startPet() {
             petting = true;
             clearTimeout(idleT);
-            clearTimeout(sleepT);
             if (isNight()) {                              // asleep at night: purrs in its sleep, one eye peeks
                 purr.on(true);
                 cls("purr", true);
@@ -445,7 +444,6 @@
             }, 700);
             said.more = said.love = false;
             idle();
-            if (!visible) sleepLater();
         }
 
         // the heartbeat of petting: hearts, the buzz, cheeks, kneading, and when to stop
@@ -519,44 +517,52 @@
             if (e.detail === 0) tap();
         });   // the keyboard (Enter / Space)
 
-        /* ---------- wake when she scrolls to it, sleep when she's been gone a while ---------- */
-        function sleepLater() {
-            clearTimeout(sleepT);
-            sleepT = setTimeout(() => {
-                if (!visible && !petting && awake) sleep(true);
-            }, 25000);
+        /* ---------- it lives in the bottom-left corner once the book is open ---------- */
+        // on a phone the music player fills the bottom, so it sits on top of the player instead
+        const place = () => {
+            const deck = $("#deck");
+            let b = 0;
+            if (deck && !deck.hidden && deck.classList.contains("in")) {
+                const r = deck.getBoundingClientRect(), me = el.getBoundingClientRect();
+                if (r.width && r.left < me.right + 6 && r.top < innerHeight) b = Math.max(0, innerHeight - r.top - 6);
+            }
+            el.style.setProperty("--pet-up", b + "px");
+        };
+        addEventListener("resize", place);
+        setInterval(place, 400);
+        const arrive = () => {
+            place();
+            setTimeout(() => {
+                el.classList.remove("away");
+                visible = true;
+            }, 900);
+            setTimeout(() => wake(), 2600);
+        };
+        if (!html.classList.contains("locked")) arrive();
+        else {
+            const mo = new MutationObserver(() => {
+                if (!html.classList.contains("locked")) {
+                    mo.disconnect();
+                    arrive();
+                }
+            });
+            mo.observe(html, {attributes: true, attributeFilter: ["class"]});
         }
 
-        // (measured by hand: the page clips the footer, so the browser's own "is it on screen?" check under-reports it)
-        let wakeT = 0;
-        const check = () => {
-            const r = hit.getBoundingClientRect();
-            const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-            const now = r.height > 0 && seen / r.height >= .5 && !document.hidden;
-            if (now === visible) return;
-            visible = now;
-            clearTimeout(wakeT);
-            if (visible) {
-                clearTimeout(sleepT);
-                if (!awake && !html.classList.contains("locked")) wakeT = setTimeout(() => wake(), 650);
-            } else sleepLater();
+        /* ---------- it dozes off when she's quiet for a while, and wakes when she's back ---------- */
+        const doze = (C.pet && C.pet.dozeAfter || 40) * 1000;
+        const stir = () => {
+            lastInput = Date.now();
+            if (visible && !awake && !busy && !petting && !napping && !isNight() && !document.hidden) wake();
         };
-        let ticking = false;
-        addEventListener("scroll", () => {
-            if (!ticking) {
-                ticking = true;
-                requestAnimationFrame(() => {
-                    ticking = false;
-                    check();
-                });
-            }
-        }, {passive: true});
-        addEventListener("resize", check);
-        setInterval(check, 1000);
+        ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => addEventListener(ev, stir, {passive: true}));
+        setInterval(() => {
+            if (awake && !petting && !busy && Date.now() - lastInput > doze) sleep();
+        }, 1000);
 
         /* ---------- z's while it sleeps ---------- */
         setInterval(() => {
-            if (reduceMotion || !visible || document.hidden || (awake && !napping)) return;
+            if (reduceMotion || !visible || document.hidden || awake) return;
             const z = document.createElement("span");
             z.className = "hand pet-z";
             z.textContent = "z";
@@ -593,6 +599,7 @@
             },
             startle() {
                 napping = false;
+                lastInput = Date.now();
                 if (visible && !isNight() && !awake) wake(true);
             }
         };
