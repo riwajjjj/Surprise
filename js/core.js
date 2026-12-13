@@ -140,7 +140,7 @@ const toTop = () => { try { window.scrollTo({ top: 0, left: 0, behavior: "instan
 toTop();
 window.addEventListener("pageshow", toTop);
 document.documentElement.classList.add("locked");
-let rollCounter = () => {}, startLife = () => {}, showNightNote = () => {};
+let rollCounter = () => {}, startLife = () => {}, showNightNote = () => {}, loveTap = null;
 const unlockScroll = () => { toTop(); document.documentElement.classList.remove("locked"); setTimeout(() => { rollCounter(); startLife(); showNightNote(); }, 350); };
 
 /* ---------- ruled letter paper: line the rules up under the handwriting ---------- */

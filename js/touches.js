@@ -40,10 +40,20 @@
     })();
 
     /* ---------- little touches ---------- */
-    // the tab misses her when she looks away
+    // the tab misses her when she looks away, and says hi when she comes back
     (function missYou() {
-        const real = document.title;
-        document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "come back ♡" : real; });
+        const real = document.title, miss = ["come back ♡", "i miss you already", "you don't miss me?"];
+        let away = 0, t = 0, back = 0;
+        document.addEventListener("visibilitychange", () => {
+            clearTimeout(back); clearInterval(t);
+            if (document.hidden) {
+                away = 0; document.title = miss[0];
+                t = setInterval(() => { document.title = miss[++away % miss.length]; }, 2500);
+            } else {
+                document.title = "hi again :)";
+                back = setTimeout(() => { document.title = real; }, 1500);
+            }
+        });
     })();
 
     // the xoxo sticker: tap it for hearts

@@ -108,6 +108,16 @@ window.CONFIG = {
     nightCat: true,                      // some nights a little cat sits on the window sill or walks along a rooftop (false = no cat)
     fireflies: true,                     // fireflies over the garden at night (false to hide)
     moonCursor: true,                    // at night a little moon follows her cursor, or pops up where she taps (false to hide)
+    greeting: true,                      // a little handwritten hello at the top that changes with the time of day (false to hide)
+    greetings: {                         // what it says (Kathmandu time). Change any of them:
+        late:      "why are you awake… go sleep ♡",     // 00:00 – 04:59
+        morning:   "good morning, sleepyhead ☀",         // 05:00 – 11:59
+        afternoon: "hi you. did you eat yet? ♡",         // 12:00 – 16:59
+        evening:   "hi pretty, how was your day? ♡",     // 17:00 – 19:59
+        night:     "hello, night owl ☾",                 // 20:00 – 23:59
+    },
+    doubleTapLove: true,                 // double-tap any photo to "like" it (false = off)
+    heartTrail: true,                    // daytime hearts trailing her mouse on a computer (false = off)
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
     // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.
