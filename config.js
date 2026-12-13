@@ -131,6 +131,15 @@ window.CONFIG = {
     shyAfter: 2.5,                       // how many seconds of looking before it gets shy
     shyLines: ["stop staring ♡", "hehe", "you're making me blush", "ok that's enough looking", ">///<"],   // what it says, one after another
     shakeHearts: true,                   // shake her phone and hearts rain down the screen (false = off). iPhones ask her to allow motion once
+    pet: {                               // the little cat at the end of the book (pet: false = no cat)
+        name: "mochi",                   // on its name tag
+        sound: true,                     // a real (soft) purr when she pets it (false = silent, it still buzzes her phone)
+        volume: 1,                       // purr volume, 0 to 1
+        // lines: { wake: [...], boop: [...], pet: [...], more: [...], love: [...], night: [...], back: [...] }   ← change what it says
+    },
+    naps: true,                          // leave the page alone for a while and the book falls asleep (false = off)
+    napAfter: 60,                        // seconds before it dozes off
+    napLines: ["oh! you're back ♡", "i dozed off waiting for you ♡", "*yawn* hi again", "you're back!! ♡"],
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
     // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.

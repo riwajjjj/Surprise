@@ -1,0 +1,565 @@
+/* pet.css: the little cat at the end of the book, and the book that falls asleep (see js/pet.js) */
+
+/* ---------- where it sits ---------- */
+.pet {
+    position: relative;
+    width: clamp(178px, 20vw, 214px);
+    margin: 14px 0 0 clamp(0px, 9vw, 120px);
+    transform: rotate(-2deg);
+    -webkit-tap-highlight-color: transparent
+}
+
+.pet-hit {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none
+}
+
+.pet-hit:active {
+    cursor: grabbing
+}
+
+.pet-hit:focus-visible {
+    outline: 2px dashed var(--cherry);
+    outline-offset: 6px;
+    border-radius: 12px
+}
+
+.pet-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible
+}
+
+.pet .pop-heart {
+    top: 38%;
+    left: 42%;
+    z-index: 4
+}
+
+/* the name tag hanging off the cushion */
+.pet-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px 2px 7px;
+    background: var(--card, #fbf8f2);
+    border-radius: 3px 12px 12px 3px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .18);
+    transform: translateX(-30%) rotate(5deg);
+    transform-origin: 0 50%;
+    animation: tag-swing 5s ease-in-out infinite
+}
+
+.pet-tag .hand {
+    font-size: 20px;
+    line-height: 1.1;
+    color: var(--cherry)
+}
+
+.pet-tag-hole {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d8cfc2;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, .25)
+}
+
+@keyframes tag-swing {
+    0%, 100% {
+        transform: translateX(-30%) rotate(5deg)
+    }
+    50% {
+        transform: translateX(-30%) rotate(1deg)
+    }
+}
+
+/* what it says */
+.pet-say {
+    position: absolute;
+    left: 8%;
+    bottom: 88%;
+    z-index: 5;
+    margin: 0;
+    padding: 5px 13px 4px;
+    white-space: nowrap;
+    font-size: 22px;
+    line-height: 1.1;
+    color: var(--ink);
+    background: #fffdf8;
+    border-radius: 16px 16px 16px 4px;
+    box-shadow: 0 2px 0 rgba(43, 34, 30, .08), 0 4px 10px -2px rgba(43, 34, 30, .22);
+    opacity: 0;
+    transform: translateY(8px) scale(.7) rotate(-3deg);
+    transform-origin: 12% 100%;
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none
+}
+
+.pet-say::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    bottom: -7px;
+    border: 7px solid transparent;
+    border-top-color: #fffdf8;
+    border-bottom: 0;
+    border-left-width: 3px
+}
+
+.pet-say.in {
+    opacity: 1;
+    transform: rotate(-3deg);
+    transition: opacity .2s ease, transform .45s cubic-bezier(.3, 1.7, .5, 1)
+}
+
+/* z's while it sleeps */
+.pet-zz {
+    position: absolute;
+    left: 52%;
+    top: 24%;
+    width: 0;
+    height: 0;
+    pointer-events: none
+}
+
+.pet.curl .pet-zz {
+    left: 38%;
+    top: 44%
+}
+
+.pet-z {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #8f7f9e;
+    font-weight: 700;
+    opacity: 0;
+    animation: pet-z 3.4s ease-out forwards
+}
+
+@keyframes pet-z {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-10deg) scale(.6)
+    }
+    15% {
+        opacity: .85
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--zx), -62px) rotate(12deg) scale(1.15)
+    }
+}
+
+/* ---------- the drawing: moving parts ---------- */
+.pet-svg * {
+    transform-box: view-box
+}
+
+.pc-loaf, .pc-curl, .pc-paws, .pc-tail-up, .pc-tail-wrap, .pc-tail-curl {
+    transition: opacity .7s ease
+}
+
+/* breathing */
+.pc-body {
+    transform-origin: 110px 132px;
+    animation: pc-breathe 4.4s ease-in-out infinite
+}
+
+.pet.sleep .pc-body {
+    animation-duration: 3.6s
+}
+
+@keyframes pc-breathe {
+    0%, 100% {
+        transform: scaleY(1)
+    }
+    50% {
+        transform: scaleY(1.035) scaleX(1.008)
+    }
+}
+
+.pet.sleep .pc-bob {
+    animation: pc-bob 3.6s ease-in-out infinite
+}
+
+@keyframes pc-bob {
+    0%, 100% {
+        transform: translateY(0)
+    }
+    50% {
+        transform: translateY(1.4px)
+    }
+}
+
+/* the head: up (awake), resting on its paws (asleep), tucked in (night) */
+.pc-head {
+    transform-origin: 82px 114px;
+    transition: transform 1s cubic-bezier(.45, .1, .3, 1)
+}
+
+.pet.sleep .pc-head {
+    transform: translate(0, 6px) rotate(-6deg)
+}
+
+.pet.curl .pc-head {
+    transform: translate(-10px, 22px) rotate(-14deg) scale(.84)
+}
+
+.pc-tilt {
+    --look: 0deg;
+    --lean: 0deg;
+    transform-origin: 82px 112px;
+    transform: rotate(calc(var(--look) + var(--lean)));
+    transition: transform .45s ease
+}
+
+/* poses: which body, which tail */
+.pc-curl, .pc-tail-curl, .pc-tail-wrap {
+    opacity: 0
+}
+
+.pet.sleep .pc-tail-wrap {
+    opacity: 1
+}
+
+.pet.sleep .pc-tail-up {
+    opacity: 0
+}
+
+.pet.curl .pc-loaf, .pet.curl .pc-paws, .pet.curl .pc-tail-up, .pet.curl .pc-tail-wrap {
+    opacity: 0
+}
+
+.pet.curl .pc-curl, .pet.curl .pc-tail-curl {
+    opacity: 1
+}
+
+/* the tail swishes */
+.pc-tail-up {
+    transform-origin: 148px 116px;
+    animation: pc-swish 2.8s ease-in-out infinite alternate
+}
+
+.pet.happy .pc-tail-up {
+    animation-duration: .9s
+}
+
+@keyframes pc-swish {
+    from {
+        transform: rotate(-6deg)
+    }
+    to {
+        transform: rotate(10deg)
+    }
+}
+
+/* ears */
+.pc-ear.l {
+    transform-origin: 60px 70px
+}
+
+.pc-ear.r {
+    transform-origin: 104px 70px
+}
+
+.pc-ear.l.tw {
+    animation: pc-ear-l .55s ease
+}
+
+.pc-ear.r.tw {
+    animation: pc-ear-r .55s ease
+}
+
+@keyframes pc-ear-l {
+    30% {
+        transform: rotate(-16deg)
+    }
+    60% {
+        transform: rotate(7deg)
+    }
+}
+
+@keyframes pc-ear-r {
+    30% {
+        transform: rotate(16deg)
+    }
+    60% {
+        transform: rotate(-7deg)
+    }
+}
+
+.pet.happy .pc-ear.l {
+    transform: rotate(-9deg);
+    transition: transform .4s
+}
+
+.pet.happy .pc-ear.r {
+    transform: rotate(9deg);
+    transition: transform .4s
+}
+
+/* eyes: open, closed, happy ^ ^, drowsy, one peeking */
+.pc-eyes {
+    transition: transform .25s ease
+}
+
+.e-open, .e-closed, .e-happy, .e-half {
+    opacity: 0;
+    transition: opacity .16s
+}
+
+.pet[data-eyes=open] .e-open, .pet[data-eyes=closed] .e-closed, .pet[data-eyes=happy] .e-happy, .pet[data-eyes=drowsy] .e-half,
+.pet[data-eyes=peek] .pc-eye.l .e-half, .pet[data-eyes=peek] .pc-eye.r .e-closed {
+    opacity: 1
+}
+
+.e-open {
+    transform-box: fill-box;
+    transform-origin: 50% 55%;
+    transition: opacity .16s, transform .07s
+}
+
+.pet.blink .e-open {
+    transform: scaleY(.08)
+}
+
+/* mouth */
+.pc-mouth-o {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transform: scale(.4);
+    transition: opacity .12s, transform .2s
+}
+
+.pet.talk .pc-mouth-o {
+    opacity: 1;
+    transform: none
+}
+
+.pet.talk .pc-mouth-w {
+    opacity: 0
+}
+
+.pc-blush {
+    transition: opacity .4s ease
+}
+
+/* purring: a tiny, fast tremble */
+.pet.purr .pc-purr {
+    animation: pc-purr .11s linear infinite
+}
+
+@keyframes pc-purr {
+    0% {
+        transform: translate(0, 0)
+    }
+    33% {
+        transform: translate(.4px, -.35px)
+    }
+    66% {
+        transform: translate(-.35px, .25px)
+    }
+    100% {
+        transform: translate(0, 0)
+    }
+}
+
+/* kneading paws */
+.pet.knead .pc-paw {
+    animation: pc-knead .5s ease-in-out infinite
+}
+
+.pet.knead .pc-paw.r {
+    animation-delay: .25s
+}
+
+@keyframes pc-knead {
+    0%, 100% {
+        transform: translateY(0)
+    }
+    50% {
+        transform: translateY(-3.5px)
+    }
+}
+
+/* party hat */
+.pc-hat-drop {
+    opacity: 0;
+    transform: translateY(-22px);
+    transition: opacity .3s, transform .7s cubic-bezier(.3, 1.6, .5, 1)
+}
+
+.pet.hat .pc-hat-drop {
+    opacity: 1;
+    transform: none
+}
+
+/* night: the z's and the tag are softer */
+html.night .pet-z {
+    color: #c9bfe6
+}
+
+html.night .pet-say {
+    background: #f3ece1
+}
+
+html.night .pet-say::after {
+    border-top-color: #f3ece1
+}
+
+@media (max-width: 640px) {
+    .pet {
+        margin-left: 0;
+        width: 186px
+    }
+
+    .pet-say {
+        font-size: 21px
+    }
+}
+
+/* ======================================================================
+   THE BOOK FALLS ASLEEP
+   ====================================================================== */
+.nap {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .7s ease;
+    background: radial-gradient(ellipse at 50% 45%, rgba(30, 22, 40, .10), rgba(30, 22, 40, .42) 75%, rgba(20, 14, 28, .58));
+}
+
+.nap.on {
+    opacity: 1;
+    transition: opacity 3.5s ease
+}
+
+.nap-zs {
+    position: absolute;
+    inset: 0
+}
+
+.nap-z {
+    position: absolute;
+    bottom: 38%;
+    color: #fbf3e6;
+    font-weight: 700;
+    opacity: 0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+    animation: nap-z 5.5s ease-out forwards
+}
+
+@keyframes nap-z {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-12deg) scale(.5)
+    }
+    18% {
+        opacity: .9
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--zx), -34vh) rotate(14deg) scale(1.2)
+    }
+}
+
+/* the counter's digits yawn */
+.odo.yawn .wheel {
+    animation: digit-yawn 1.8s ease-in-out both;
+    animation-delay: calc(var(--yi, 0) * .14s)
+}
+
+@keyframes digit-yawn {
+    0%, 100% {
+        transform: none
+    }
+    30% {
+        transform: scale(1.08, .78) translateY(3px)
+    }
+    55% {
+        transform: scale(.92, 1.14) translateY(-2px) rotate(-3deg)
+    }
+    75% {
+        transform: scale(1.03, .96)
+    }
+}
+
+/* "oh! you're back ♡" */
+.nap-back {
+    position: fixed;
+    left: 50%;
+    top: 22vh;
+    z-index: 9995;
+    padding: 10px 26px 8px;
+    background: #fffdf8;
+    border-radius: 4px;
+    box-shadow: 0 10px 24px -8px rgba(43, 34, 30, .45);
+    pointer-events: none;
+    animation: nap-back-in .7s cubic-bezier(.3, 1.6, .5, 1) both, nap-back-out .5s ease 2.6s forwards
+}
+
+.nap-back .hand {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.1;
+    color: var(--cherry);
+    white-space: nowrap
+}
+
+.nap-tape {
+    position: absolute;
+    left: 50%;
+    top: -10px;
+    width: 70px;
+    height: 20px;
+    margin-left: -35px;
+    background: rgba(235, 195, 203, .8);
+    transform: rotate(-4deg)
+}
+
+@keyframes nap-back-in {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(.4, .6) rotate(-8deg)
+    }
+    60% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.08, .94) rotate(2deg)
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) rotate(-2deg)
+    }
+}
+
+@keyframes nap-back-out {
+    to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-14px) rotate(-2deg)
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pc-body, .pc-bob, .pc-tail-up, .pet.purr .pc-purr, .pet.knead .pc-paw, .pet-tag {
+        animation: none !important
+    }
+
+    .nap-back {
+        animation: none;
+        transform: translateX(-50%)
+    }
+}
