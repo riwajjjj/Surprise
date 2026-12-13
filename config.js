@@ -48,7 +48,7 @@ window.CONFIG = {
     // your own special days for the counter to look forward to (every year). "dd.mm" + what to call it.
     // On the day, the counter glows and hearts pop out. Remove the // in front to turn one on.
     specialDays: [
-        { date: "08.08", label: "your birthday" },
+        {date: "08.08", label: "your birthday"},
         // { date: "21.09", label: "our first hangout" },
     ],
     friendsSince: "2025",                // when you became friends (shown on the ticket)
@@ -110,30 +110,49 @@ window.CONFIG = {
     moonCursor: true,                    // at night a little moon follows her cursor, or pops up where she taps (false to hide)
     greeting: true,                      // a little handwritten hello at the top that changes with the time of day (false to hide)
     greetings: {                         // what it says (Kathmandu time). Change any of them:
-        late:      "why are you awake… go sleep ♡",     // 00:00 – 04:59
-        morning:   "good morning, sleepyhead ☀",         // 05:00 – 11:59
+        late: "why are you awake… go sleep ♡",     // 00:00 – 04:59
+        morning: "good morning, sleepyhead ☀",         // 05:00 – 11:59
         afternoon: "hi you. did you eat yet? ♡",         // 12:00 – 16:59
-        evening:   "hi pretty, how was your day? ♡",     // 17:00 – 19:59
-        night:     "hello, night owl ☾",                 // 20:00 – 23:59
+        evening: "hi pretty, how was your day? ♡",     // 17:00 – 19:59
+        night: "hello, night owl ☾",                 // 20:00 – 23:59
     },
-    doubleTapLove: true,                 // double-tap any photo to "like" it (false = off)
-    heartTrail: true,                    // daytime hearts trailing her mouse on a computer (false = off)
+    welcomeBack: true,                   // when she comes back, the hello says "welcome back, it's been 3 days ♡" first (false = off)
+    welcomeFor: 8,                       // seconds it shows before turning into the normal hello
+    welcomeLines: {                      // {n} = number of days
+        sameDay: "back already? :)",
+        yesterday: "welcome back, missed you since yesterday ♡",
+        days: "welcome back, it's been {n} days ♡",
+        long: "finally!! it's been {n} days, i was waiting ♡",   // 7 days or more
+    },
+    tabHeart: true,                      // while she's on another tab, the tab icon turns into a beating heart (false = off)
+    doubleTapLove: true,                 // double-tap any photo to "like" it: a big heart pops and a little one stays in the corner (false = off)
+    heartTrail: true,                    // in the daytime, little hearts trail behind her mouse on a computer (false = off)
+    shyPhotos: true,                     // rest the mouse on a photo for a few seconds and it turns away, blushing (false = off)
+    shyAfter: 2.5,                       // how many seconds of looking before it gets shy
+    shyLines: ["stop staring ♡", "hehe", "you're making me blush", "ok that's enough looking", ">///<"],   // what it says, one after another
+    shakeHearts: true,                   // shake her phone and hearts rain down the screen (false = off). iPhones ask her to allow motion once
     // her favourite songs, played like a mixtape. Put the files in the audio/ folder.
     // Add as many as you like; they play in order and loop. artist can be left "".
     // lyricsId + lyricsOffset: which lyrics version fits YOUR download, and how many seconds to shift it (+ = later). Already matched to your files.
     playlist: [
-        { src: "audio/Love-Story.mp3", title: "Love Story", artist: "Taylor Swift" },
-        { src: "audio/Blank-Space.mp3", title: "Blank Space", artist: "Taylor Swift", lyricsId: 8202968, lyricsOffset: 0.2 },
-        { src: "audio/Putali.mp3", title: "Putali", artist: "The Elements" },
-        { src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem", lyricsId: 27779, lyricsOffset: 7.0 },
-        { src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams", lyricsId: 23058160, lyricsOffset: 7.9 },
-        { src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift" },
-        { src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift" },
-        { src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift" },
-        { src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido" },
-        { src: "audio/Young And Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey" },
-        { src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish" },
-        { src: "audio/WILDFLOWER.mp3", title: "WILDFLOWER", artist: "Billie Eilish" }
+        {src: "audio/Love-Story.mp3", title: "Love Story", artist: "Taylor Swift"},
+        {
+            src: "audio/Blank-Space.mp3",
+            title: "Blank Space",
+            artist: "Taylor Swift",
+            lyricsId: 8202968,
+            lyricsOffset: 0.2
+        },
+        {src: "audio/Putali.mp3", title: "Putali", artist: "The Elements"},
+        {src: "audio/Mockingbird.mp3", title: "Mockingbird", artist: "Eminem", lyricsId: 27779, lyricsOffset: 7.0},
+        {src: "audio/Risk.mp3", title: "Risk", artist: "Gracie Abrams", lyricsId: 23058160, lyricsOffset: 7.9},
+        {src: "audio/You Belong With Me.mp3", title: "You Belong With Me", artist: "Taylor Swift"},
+        {src: "audio/Wildest Dreams.mp3", title: "Wildest Dreams", artist: "Taylor Swift"},
+        {src: "audio/Enchanted.mp3", title: "Enchanted", artist: "Taylor Swift"},
+        {src: "audio/Stan.mp3", title: "Stan", artist: "Eminem ft. Dido"},
+        {src: "audio/Young And Beautiful.mp3", title: "Young and Beautiful", artist: "Lana Del Rey"},
+        {src: "audio/BIRDS OF A FEATHER.mp3", title: "BIRDS OF A FEATHER", artist: "Billie Eilish"},
+        {src: "audio/WILDFLOWER.mp3", title: "WILDFLOWER", artist: "Billie Eilish"}
     ],
     // OUR JUKEBOX: a little TV that plays any song right on the site, and an envelope she uses to ask you for songs. null = off.
     jukebox: {
@@ -152,7 +171,7 @@ window.CONFIG = {
     booth: ["photos/2.jpg", "photos/3.jpg", "photos/4.jpg"],                 // top, middle, bottom. Use [] to hide the strip
     // COVER: the big tilted polaroid on the first screen. The same photo is also on the front of the book cover.
     // Best: a portrait photo of her (or of you two). caption = handwriting under it, stamp = orange date in the corner
-    cover: { src: "photos/1.jpg", caption: "my favourite person (and me)", stamp: "01 11 '26" },
+    cover: {src: "photos/1.jpg", caption: "my favourite person (and me)", stamp: "01 11 '26"},
 
     // SCRAPBOOK: each chapter is one page. Its photos are taped polaroids on that page.
     // ar = photo shape: "4/5" portrait, "1/1" square, "3/2" landscape (pick the one closest to your photo)
@@ -160,40 +179,40 @@ window.CONFIG = {
         {
             title: "how it happened", when: "just friends → us", scrawl: "we had no idea.",
             photos: [   // page 1, left: the mirror selfie from your first hangout, as friends
-                { src: "photos/5.JPG", caption: "our first hangout", stamp: "21 09 '26", ar: "3/4" }
+                {src: "photos/5.JPG", caption: "our first hangout", stamp: "21 09 '26", ar: "3/4"}
             ],
             mementos: [
                 // page 1, right: your real screenshot of the texts
-                { type: "screenshot", src: "photos/6.jpg", caption: "" },
-                { type: "ticket", title: "first hangout · strictly friends", date: "21.09.2026" },
-                { type: "note", text: "\"just friends\" (sure.)" },
-                { type: "ticket", title: "the text that changed everything", date: "07.10.26 · 00:55", red: true },
-                { type: "sticker", text: "07.10<br>00:55" },
-                { type: "note", text: "best multiple-choice question I ever asked" }
+                {type: "screenshot", src: "photos/6.jpg", caption: ""},
+                {type: "ticket", title: "first hangout · strictly friends", date: "21.09.2026"},
+                {type: "note", text: "\"just friends\" (sure.)"},
+                {type: "ticket", title: "the text that changed everything", date: "07.10.26 · 00:55", red: true},
+                {type: "sticker", text: "07.10<br>00:55"},
+                {type: "note", text: "best multiple-choice question I ever asked"}
             ]
         },
         {
             title: "us, now", when: "one month in", scrawl: "only the beginning",
             photos: [   // page 2: first photo on the right, second on the left
-                { src: "photos/7.JPG", caption: "the day you got your first flowers", stamp: "01 11 '26", ar: "1/1" },   // shows on the right: a photo from the day you gave her her first flowers
-                { src: "photos/8.JPG", caption: "our comfort place, again",     stamp: "12 10 '26", ar: "4/5" }    // shows on the left: the comforting place, your 2nd time there
+                {src: "photos/7.JPG", caption: "the day you got your first flowers", stamp: "01 11 '26", ar: "1/1"},   // shows on the right: a photo from the day you gave her her first flowers
+                {src: "photos/8.JPG", caption: "our comfort place, again", stamp: "12 10 '26", ar: "4/5"}    // shows on the left: the comforting place, your 2nd time there
             ],
             mementos: [
-                { type: "ticket", title: "first flowers · from me", date: "01.11.2026", red: true },
-                { type: "note", text: "our place, visit no. 2. still feels like home" },
-                { type: "sticker", text: "month<br>one!" }
+                {type: "ticket", title: "first flowers · from me", date: "01.11.2026", red: true},
+                {type: "note", text: "our place, visit no. 2. still feels like home"},
+                {type: "sticker", text: "month<br>one!"}
             ]
         },
         {
             title: "things I know about you", when: "a small field guide", scrawl: "I pay attention ♡",
             photos: [],   // page 3: no photos, just the kraft tags (you can add photos here too)
             mementos: [
-                { type: "tag", label: "my favourite moment with you", text: "the first time you said i love you" },
-                { type: "tag", label: "your comfort song", text: "Love Story (it’s track one for a reason)" },
-                { type: "tag", label: "when you’re tired", text: "you go quiet and lean on me" },
-                { type: "tag", label: "your favourite flower", text: "tulip (one day)" },
-                { type: "tag", label: "the face you make", text: "when we don’t have anything to talk about" },
-                { type: "sticker", text: "100%<br>you", heart: true }
+                {type: "tag", label: "my favourite moment with you", text: "the first time you said i love you"},
+                {type: "tag", label: "your comfort song", text: "Love Story (it’s track one for a reason)"},
+                {type: "tag", label: "when you’re tired", text: "you go quiet and lean on me"},
+                {type: "tag", label: "your favourite flower", text: "tulip (one day)"},
+                {type: "tag", label: "the face you make", text: "when we don’t have anything to talk about"},
+                {type: "sticker", text: "100%<br>you", heart: true}
             ]
         }
     ],
@@ -218,12 +237,30 @@ window.CONFIG = {
     ],
 
     letters: [
-        { when: "you miss me", body: "Hi, it’s me.\nIf you’re reading this, you miss me. I miss you too, probably more than I say.\nWhen we were just friends, I didn’t notice how much I looked forward to you. Now I notice it every day. You’re the first person I want to talk to when something happens, good or bad.\nSo text me. Even if it’s just a 'hi'. It means more than you think." },
-        { when: "you’ve had a long day", body: "Whatever happened today, you did enough.\nAnd when you’re ready, tell me about it. I don’t need you to be okay all the time. I just want to be the person you come to when you’re not." },
-        { when: "you can’t sleep", body: "You’re overthinking again, aren’t you.\nI know how your mind gets at night. It takes one small thing and turns it into everything.\nSo let me take one thing off the list: you don’t have to wonder about us. Whatever else feels uncertain right now, I’m not one of those things.\nYou don’t have to carry whatever it is alone, either. Call or text me, even if you don’t want to talk about it. I’ll pick up." },
-        { when: "you’re bored", body: "Okay, a question for you to think about:\nIf we could go anywhere for one day, just us, where would you pick?\nAnd don’t just tell me the place. Tell me why. What would we do there, and what would you want to remember about it afterwards?\nText me your answer.\nI already know mine, and the reason behind it. I want to see if we pick the same place, and if we pick it for the same reasons." },
-        { when: "you doubt yourself", body: "I’ve known you long enough to be sure about this.\nYou always think you can’t, and then you do.\nI believe in you, even on the days you don’t." },
-        { when: "you need to smile", body: "If you need a reason to smile today, here’s one:\nYou make me really, really happy just by being in my life.\nI don’t think you realise how much of my day is better because of you. Sometimes I’ll be in the middle of something completely normal and I’ll think of you, and I just start smiling like an idiot.\nSo if today’s been hard, remember that somewhere out there, you’re the best part of someone’s day. You’re the best part of mine." },
+        {
+            when: "you miss me",
+            body: "Hi, it’s me.\nIf you’re reading this, you miss me. I miss you too, probably more than I say.\nWhen we were just friends, I didn’t notice how much I looked forward to you. Now I notice it every day. You’re the first person I want to talk to when something happens, good or bad.\nSo text me. Even if it’s just a 'hi'. It means more than you think."
+        },
+        {
+            when: "you’ve had a long day",
+            body: "Whatever happened today, you did enough.\nAnd when you’re ready, tell me about it. I don’t need you to be okay all the time. I just want to be the person you come to when you’re not."
+        },
+        {
+            when: "you can’t sleep",
+            body: "You’re overthinking again, aren’t you.\nI know how your mind gets at night. It takes one small thing and turns it into everything.\nSo let me take one thing off the list: you don’t have to wonder about us. Whatever else feels uncertain right now, I’m not one of those things.\nYou don’t have to carry whatever it is alone, either. Call or text me, even if you don’t want to talk about it. I’ll pick up."
+        },
+        {
+            when: "you’re bored",
+            body: "Okay, a question for you to think about:\nIf we could go anywhere for one day, just us, where would you pick?\nAnd don’t just tell me the place. Tell me why. What would we do there, and what would you want to remember about it afterwards?\nText me your answer.\nI already know mine, and the reason behind it. I want to see if we pick the same place, and if we pick it for the same reasons."
+        },
+        {
+            when: "you doubt yourself",
+            body: "I’ve known you long enough to be sure about this.\nYou always think you can’t, and then you do.\nI believe in you, even on the days you don’t."
+        },
+        {
+            when: "you need to smile",
+            body: "If you need a reason to smile today, here’s one:\nYou make me really, really happy just by being in my life.\nI don’t think you realise how much of my day is better because of you. Sometimes I’ll be in the middle of something completely normal and I’ll think of you, and I just start smiling like an idiot.\nSo if today’s been hard, remember that somewhere out there, you’re the best part of someone’s day. You’re the best part of mine."
+        },
     ],
 
     someday: [
@@ -243,7 +280,7 @@ window.CONFIG = {
         scan: "",        // a photo of your real handwritten letter, e.g. "photos/letter.jpg"
                          // (with showScan on and no photo here, your letter below is written out in ink)
         voice: "",  // you reading it, e.g. "audio/voice.m4a"
-        photo: { src: "photos/13.jpg", caption: "us ♡", stamp: "" },   // FINAL PHOTO: the polaroid next to the last letter, with the pressed tulip (null to hide)
+        photo: {src: "photos/13.jpg", caption: "us ♡", stamp: ""},   // FINAL PHOTO: the polaroid next to the last letter, with the pressed tulip (null to hide)
         body: "a year ago u were my friend and i had no idea any of this would happen. during that year i never thought i would get so close with you, and then 07.10 happened.\n\nthis past month has honestly been one of the happiest ones for me. i made this little book bcz i wanted u to have something to come back to whenever u miss us.\n\nure my girlfriend, my best friend, the person i wanna share these things with. i love you for you.\n\ni hope one day u see urself the way i see u. not just as someone who is loved, but as someone who deserves every bit of it. u dont have to earn it, u dont have to prove anything. u are worth loving simply bcz u are u.\n\ni think the scariest part of liking u when we both had no idea was the thought of losing someone who was so close to me if i said something. and now i get to have both. u didnt just say yes to me, u trusted me with ur heart and with our friendship at the same time. i will never take that for granted.\n\nthis is only volume one. i cant wait to fill the next pages with u.\n\nand at last i love you so soo much i hope you know that."
     },
 

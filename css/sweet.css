@@ -30,6 +30,16 @@
     animation: hello-wave .7s ease
 }
 
+.hello-words {
+    display: inline-block;
+    transition: opacity .4s ease, transform .4s ease
+}
+
+.hello-note.swap .hello-words {
+    opacity: 0;
+    transform: translateY(-6px)
+}
+
 @keyframes hello-in {
     from {
         opacity: 0;
@@ -129,11 +139,14 @@ html.night .hello-note {
 
 /* ---------- the daytime heart trail ---------- */
 .trail-heart {
+    --tc: #b0384e;
+    --tx: 0px;
+    --tr: 0deg;
     position: fixed;
     z-index: 9997;
     pointer-events: none;
     line-height: 1;
-    color: var(--tc, #b0384e);
+    color: var(--tc);
     font-family: serif;
     transform: translate(-50%, 0);
     animation: trail-heart 1.1s ease-out forwards
@@ -147,6 +160,97 @@ html.night .hello-note {
     to {
         opacity: 0;
         transform: translate(calc(-50% + var(--tx)), 22px) rotate(var(--tr)) scale(.4)
+    }
+}
+
+/* ---------- shy photos ---------- */
+.polaroid, .print {
+    --shy: -5deg;
+    --shy-x: -10px;
+    transition-property: transform, box-shadow, rotate, translate
+}
+
+.polaroid.shy, .print.shy {
+    rotate: var(--shy);
+    translate: var(--shy-x) 4px;
+    transition-duration: .5s
+}
+
+.shy-blush {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .9s ease;
+    background: radial-gradient(ellipse at 28% 62%, rgba(255, 120, 150, .45), transparent 30%), radial-gradient(ellipse at 72% 62%, rgba(255, 120, 150, .45), transparent 30%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(255, 140, 165, .5))
+}
+
+.shy .shy-blush {
+    opacity: 1
+}
+
+.shy-note {
+    position: absolute;
+    left: 50%;
+    top: -30px;
+    z-index: 9;
+    white-space: nowrap;
+    font-size: 22px;
+    color: var(--cherry);
+    pointer-events: none;
+    transform: translateX(-50%) rotate(-4deg);
+    animation: shy-note .5s cubic-bezier(.3, 1.6, .5, 1) both
+}
+
+.polaroid:not(.shy) .shy-note, .print:not(.shy) .shy-note {
+    opacity: 0;
+    transition: opacity .3s
+}
+
+@keyframes shy-note {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px) rotate(-4deg) scale(.7)
+    }
+}
+
+html.night .shy-note {
+    color: #f2b8c4
+}
+
+/* ---------- shake for hearts ---------- */
+.rain-heart {
+    --rc: #b0384e;
+    --rd: 3s;
+    --rw: 0s;
+    --rs: 0px;
+    --rr: 0deg;
+    position: fixed;
+    top: -40px;
+    z-index: 9996;
+    pointer-events: none;
+    line-height: 1;
+    font-family: serif;
+    color: var(--rc);
+    animation: rain-heart var(--rd) cubic-bezier(.4, .1, .6, 1) var(--rw) both
+}
+
+@keyframes rain-heart {
+    0% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 0
+    }
+    8% {
+        opacity: 1
+    }
+    50% {
+        transform: translate(var(--rs), 55vh) rotate(calc(var(--rr) / 2))
+    }
+    100% {
+        transform: translate(0, calc(100vh + 60px)) rotate(var(--rr));
+        opacity: .8
     }
 }
 
