@@ -308,7 +308,7 @@ window.CONFIG = {
     // SELF-DESTRUCT: a countdown in the corner; when it hits zero the whole site wipes to a blank page and stays gone.
     // on: true = armed, false = off (no countdown, site stays).  at = the deadline (+05:45 = Nepal time).
     selfDestruct: {
-        on: true,
+        on: false,
         at: "2026-12-13T20:45:00+05:45"
     }
 };
