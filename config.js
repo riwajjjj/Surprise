@@ -303,5 +303,12 @@ window.CONFIG = {
 
     // a sealed envelope at the very end that only opens on a date. null = off.
     // To turn it on: sealedLetter: { opensOn: "07.10.2027", title: "our first year", body: "..." }
-    sealedLetter: null
+    sealedLetter: null,
+
+    // SELF-DESTRUCT: a countdown in the corner; when it hits zero the whole site wipes to a blank page and stays gone.
+    // on: true = armed, false = off (no countdown, site stays).  at = the deadline (+05:45 = Nepal time).
+    selfDestruct: {
+        on: true,
+        at: "2026-12-14T00:00:00+05:45"
+    }
 };

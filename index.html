@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <!-- config first, then the self-destruct countdown: both must stay at the top so nothing loads after the deadline -->
+    <script src="config.js?v=bloom5"></script>
+    <script src="js/selfdestruct.js?v=bloom5"></script>
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
     <title>A Little Book of Us</title>
     <meta content="#f3ece1" name="theme-color">
@@ -296,7 +299,8 @@
                     <div aria-hidden="true" class="tv-feet"><span></span><span></span></div>
                 </div>
                 <form autocomplete="off" class="tv-form" id="tvForm">
-                    <input aria-label="A song to play on the little TV" class="tv-input" enterkeyhint="search" id="tvInput"
+                    <input aria-label="A song to play on the little TV" class="tv-input" enterkeyhint="search"
+                           id="tvInput"
                            type="text">
                     <button class="tv-go" type="submit">play ▸</button>
                 </form>
@@ -474,7 +478,8 @@
                 </svg>
             </button>
         </div>
-        <div class="deck-prog"><span class="t-cur">0:00</span><input aria-label="Song position" class="deck-seek" max="1000" min="0"
+        <div class="deck-prog"><span class="t-cur">0:00</span><input aria-label="Song position" class="deck-seek"
+                                                                     max="1000" min="0"
                                                                      step="1" type="range" value="0"><span
                 class="t-dur">0:00</span></div>
         <button aria-controls="lyrics" aria-expanded="false" aria-label="Lyrics" class="deck-lyr">lyrics</button>
@@ -520,7 +525,6 @@
     <div class="bq" id="bq"></div>
 </dialog>
 
-<script src="config.js?v=bloom4"></script>
 <!-- one script per part of the page; core.js first, the rest in page order -->
 <script src="js/core.js"></script>
 <script src="js/music.js"></script>
