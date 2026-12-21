@@ -1,0 +1,227 @@
+/* book.js: the finishing touches that make it look like a real book lying on a desk (config.js → bookLook)
+   1. sunlight: the soft shadow of a window and leaves falls across the page, and moves with the real time of day (gone at night)
+   2. gold foil: the cover title, the ticket and the end shine like foil stamping; tilt the phone (or move the mouse) and the light moves
+   3. torn edges: every section is a torn piece of paper, laid on the page
+   4. index tabs: coloured paper tabs on the right edge; tap one to flip to that part of the book
+   5. depth: the scrapbook's photos and mementos float at slightly different heights as she scrolls or tilts her phone
+   6. page numbers: a handwritten "p. 3" in the corner of every part, and "the end (for now)" on the last page
+   Loaded last, after every other part of the book has been drawn. */
+
+(() => {
+    const L = Object.assign({
+        sunlight: true,
+        foil: true,
+        tornEdges: true,
+        tabs: true,
+        depth: true,
+        pageNumbers: true
+    }, C.bookLook || {});
+    if (C.bookLook === false) return;
+    const root = document.documentElement;
+    const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+
+    // the phone's tilt, shared by the foil and the depth (iPhones only send it once she has allowed motion, e.g. for the shaking hearts)
+    const tilt = {x: 0, y: 0, live: false};
+    addEventListener("deviceorientation", e => {
+        if (e.gamma == null) return;
+        tilt.live = true;
+        tilt.x = Math.max(-1, Math.min(1, e.gamma / 35));
+        tilt.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 35));
+    });
+
+    /* ---------- 1. sunlight through a window ---------- */
+    if (L.sunlight) {
+        const sun = document.createElement("div");
+        sun.id = "sunlight";
+        sun.setAttribute("aria-hidden", "true");
+        // the window: four bright panes with the frame's shadow between them, softened like real light
+        const frame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter></defs>
+            <g filter="url(#b)"><path fill="rgb(70,45,20)" fill-opacity=".09" fill-rule="evenodd" d="M-200-200H1200V1200H-200Z M170 90H830V860H170Z"/>
+            <rect x="485" y="90" width="30" height="770" fill="rgb(60,38,18)" fill-opacity=".17"/>
+            <rect x="170" y="452" width="660" height="30" fill="rgb(60,38,18)" fill-opacity=".17"/></g></svg>`;
+        // a branch of leaves just outside the window
+        let leaves = "";
+        for (let k = 0; k < 16; k++) {
+            const t = k / 15, x = 560 + t * 420 + Math.sin(k * 2.3) * 30,
+                y = 200 + Math.sin(t * 3.1) * 70 + t * 60 + (k % 2 ? 30 : -24);
+            leaves += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(34 + (k % 3) * 9)}" ry="15" transform="rotate(${(k % 2 ? 35 : -40) + k * 4} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+        }
+        const leaf = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+            <g filter="url(#b)" fill="rgb(55,40,20)" fill-opacity=".14"><path d="M1040 190C900 230 760 220 560 300" fill="none" stroke="rgb(55,40,20)" stroke-opacity=".15" stroke-width="10"/>${leaves}</g></svg>`;
+        sun.innerHTML = `<div class="sun-warm"></div><div class="sun-frame"></div><div class="sun-leaves"></div>`;
+        sun.querySelector(".sun-frame").style.backgroundImage = svgUrl(frame);
+        sun.querySelector(".sun-leaves").style.backgroundImage = svgUrl(leaf);
+        document.body.appendChild(sun);
+
+        // where the sun is: low from the left in the morning, high at noon, low and golden from the right in the evening (Kathmandu time)
+        function light() {
+            const w = wallOf(Date.now()), h = TEST.has("sun") ? +TEST.get("sun") : w.h + w.mi / 60;   // test: ?sun=8 (8am light)
+            const day = (h - 5.5) / 13;                                    // 0 at 5:30am, 1 at 6:30pm
+            const up = day > 0 && day < 1 ? Math.sin(Math.PI * day) : 0;   // how high the sun is
+            sun.style.setProperty("--sun-a", (Math.min(1, up * 2.2)).toFixed(2));              // fades in at dawn, out at dusk
+            sun.style.setProperty("--sun-skew", ((day - .5) * 44).toFixed(1) + "deg");        // the shadows lean with the sun
+            sun.style.setProperty("--sun-x", ((day - .5) * -18).toFixed(1) + "%");            // and slide across the page
+            sun.style.setProperty("--sun-warm", (Math.max(0, 1 - up * 1.4)).toFixed(2));      // morning and evening light is warmer
+            sun.dataset.side = day < .5 ? "left" : "right";
+        }
+
+        light();
+        setInterval(light, 5 * 6e4);
+    }
+
+    /* ---------- 2. gold foil that catches the light ---------- */
+    if (L.foil) {
+        // gold lettering on the cover, the ticket and the end; a glossy shine on the label tapes and the wax seals
+        [".plate-title", ".ticket b", ".end-title em", ".bp-name"].forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add("foil-text")));
+        [".label-tape", ".wax", ".seal-btn", ".bq-btn .mini"].forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add("foil-shine")));
+        let mouse = null, last = -1, t0 = performance.now();
+        addEventListener("pointermove", e => {
+            if (e.pointerType === "mouse") mouse = e.clientX / innerWidth;
+        }, {passive: true});
+
+        function shine(now) {
+            let x;
+            if (mouse != null) x = mouse;                                  // computer: the light follows the mouse
+            else if (tilt.live) x = .5 + tilt.x * .55;                     // phone: tilt it and the light moves
+            else x = .5 + Math.sin((now - t0) / 2600) * .38 + (scrollY / innerHeight % 2 - 1) * .08;   // otherwise it drifts, and moves as she scrolls
+            x = Math.max(0, Math.min(1, x));
+            if (Math.abs(x - last) > .003) {
+                last = x;
+                root.style.setProperty("--foil", (x * 100).toFixed(1) + "%");
+            }
+            if (!document.hidden) requestAnimationFrame(shine);
+        }
+
+        if (reduceMotion) root.style.setProperty("--foil", "50%");
+        else {
+            requestAnimationFrame(shine);
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) requestAnimationFrame(shine);
+            });
+        }
+    }
+
+    /* ---------- 3. torn edges: every section is a torn piece of paper ---------- */
+    if (L.tornEdges) {
+        // a ragged edge, drawn once: small tears with the odd bigger bite out of it
+        const W = 640, H = 18;
+        let top = `M0 ${H}`, y = 7;
+        for (let x = 0; x <= W; x += 6 + Math.random() * 9) {
+            y = Math.max(1.5, Math.min(12, y + (Math.random() - .5) * 6 + (Math.random() < .06 ? 5 : 0)));
+            top += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        top += `L${W} 7L${W} ${H}Z`;
+        const edge = flip => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${top}"${flip ? ` transform="matrix(1 0 0 -1 0 ${H})"` : ""}/></svg>`);
+        root.style.setProperty("--tear-top", edge(false));
+        root.style.setProperty("--tear-bot", edge(true));
+        document.querySelectorAll(".band").forEach((b, i) => {
+            b.classList.add("torn-band");
+            b.style.setProperty("--tear-x", (i * 211 % W) + "px");
+        });
+    }
+
+    // the parts of the book, in order (only the ones that are switched on)
+    const PARTS = [
+        ["scrapbook", "the scrapbook", "✿"], ["sky", "that night", "✦"], ["birthsky", "your sky", "☾"], ["roll", "the last roll", "▣"],
+        ["reasons", "why it's you", "♡"], ["garden", "our garden", "❀"], ["letters", "open when…", "✉"], ["jar", "a jar of us", "★"],
+        ["jukebox", "our jukebox", "♪"], ["someday", "someday", "✎"], ["final", "p.s.", "p.s."]
+    ];
+    const shown = el => el && !el.hidden && el.offsetParent !== null;
+
+    /* ---------- 4. index tabs on the right edge ---------- */
+    if (L.tabs) {
+        const COLS = ["#ebc3cb", "#c9d8e4", "#d9c4e6", "#e8d3b2", "#f6e7a8", "#c8dcc2", "#e8a0ae", "#f3d2a8", "#c9d8e4", "#c8dcc2", "#ebc3cb"];
+        const list = PARTS.map((p, i) => [...p, COLS[i]]).filter(([id]) => shown(document.getElementById(id)));
+        const nav = document.createElement("nav");
+        nav.className = "book-tabs";
+        nav.setAttribute("aria-label", "Parts of the book");
+        nav.innerHTML = list.map(([id, label, icon, col]) =>
+            `<a href="#${id}" class="bt" data-id="${id}" style="--tc:${col}"><span class="bt-i" aria-hidden="true">${icon}</span><span class="bt-l hand">${esc(label)}</span></a>`).join("");
+        document.body.appendChild(nav);
+        // tap a tab: flip there (parts above can change height as they come into view, so check where we landed and nudge again)
+        nav.addEventListener("click", e => {
+            const a = e.target.closest(".bt");
+            if (!a) return;
+            e.preventDefault();
+            const sec = document.getElementById(a.dataset.id);
+            if (!sec) return;
+            const opt = {behavior: reduceMotion ? "auto" : "smooth", block: "start"};
+            sec.scrollIntoView(opt);
+            let n = 0;
+            const fix = () => {
+                if (Math.abs(sec.getBoundingClientRect().top) > 10 && n++ < 3) {
+                    sec.scrollIntoView(opt);
+                    setTimeout(fix, 700);
+                }
+            };
+            setTimeout(fix, 900);
+        });
+        // the tab of the part she's reading sticks out a little further
+        const tabs = [...nav.querySelectorAll(".bt")];
+        if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver(es => es.forEach(e => {
+                if (!e.isIntersecting) return;
+                tabs.forEach(t => t.classList.toggle("on", t.dataset.id === e.target.id));
+            }), {rootMargin: "-48% 0px -48% 0px"});
+            list.forEach(([id]) => io.observe(document.getElementById(id)));
+        }
+    }
+
+    /* ---------- 5. depth: the scrapbook's pieces float at different heights ---------- */
+    if (L.depth && !reduceMotion) {
+        const pieces = [...document.querySelectorAll(".collage.free > *")].map((el, k) => {
+            const isMemo = el.classList.contains("m");
+            // mementos sit higher off the page than the photos, so they move more
+            return {el, d: (isMemo ? .05 : .025) + ((k * 37) % 10) / 400, spread: el.closest(".spread")};
+        });
+        let on = false, raf = 0;
+        const frame = () => {
+            raf = 0;
+            if (!on) return;
+            const mid = innerHeight / 2;
+            pieces.forEach(p => {
+                const r = p.spread.getBoundingClientRect();
+                if (r.bottom < -200 || r.top > innerHeight + 200) return;
+                const dy = Math.max(-26, Math.min(26, (r.top + r.height / 2 - mid) * -p.d)),
+                    dx = tilt.live ? tilt.x * p.d * 160 : 0;
+                p.el.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+            });
+            if (tilt.live) raf = requestAnimationFrame(frame);           // with tilt, keep following the phone
+        };
+        const kick = () => {
+            if (on && !raf) raf = requestAnimationFrame(frame);
+        };
+        addEventListener("scroll", kick, {passive: true});
+        addEventListener("deviceorientation", kick);
+        const sb = $("#scrapbook");
+        if (sb && "IntersectionObserver" in window) new IntersectionObserver(es => {
+            on = es[0].isIntersecting;
+            kick();
+        }, {rootMargin: "200px"}).observe(sb);
+    }
+
+    /* ---------- 6. handwritten page numbers ---------- */
+    if (L.pageNumbers) {
+        const pages = [$(".hero"), ...PARTS.map(([id]) => document.getElementById(id)), $("#mysky")].filter(shown);
+        pages.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+        pages.forEach((el, i) => {
+            const n = document.createElement("span");
+            n.className = "page-no hand" + (i % 2 ? " even" : "");
+            n.setAttribute("aria-hidden", "true");
+            n.textContent = `p. ${i + 1}`;
+            el.classList.add("has-page-no");
+            el.appendChild(n);
+        });
+        const foot = $("footer");
+        if (foot) {
+            const n = document.createElement("span");
+            n.className = "page-no hand last";
+            n.setAttribute("aria-hidden", "true");
+            n.textContent = `p. ${pages.length + 1} · the end (for now)`;
+            foot.classList.add("has-page-no");
+            foot.appendChild(n);
+        }
+    }
+})();

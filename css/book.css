@@ -1,0 +1,261 @@
+/* book.css: the finishing touches (js/book.js): sunlight, gold foil, torn edges, index tabs, depth, page numbers */
+
+/* ---------- 1. sunlight through a window, moving with the time of day ---------- */
+#sunlight {
+    position: fixed;
+    inset: -12%;
+    z-index: 130;
+    pointer-events: none;
+    opacity: calc(var(--sun-a, 0) * .95);
+    transition: opacity 3s ease
+}
+
+html.locked #sunlight, html.night #sunlight {
+    opacity: 0
+}
+
+#sunlight > div {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center
+}
+
+#sunlight .sun-frame {
+    transform: translateX(var(--sun-x, 0)) skewX(var(--sun-skew, 0deg)) scale(1.15);
+    animation: sunDrift 70s ease-in-out infinite alternate
+}
+
+#sunlight .sun-leaves {
+    transform: translateX(var(--sun-x, 0)) skewX(var(--sun-skew, 0deg)) scale(1.15);
+    transform-origin: 20% 0
+}
+
+#sunlight .sun-leaves {
+    animation: sunLeaves 7s ease-in-out infinite alternate
+}
+
+#sunlight[data-side="right"] .sun-leaves {
+    transform-origin: 80% 0
+}
+
+/* warm morning and evening light, coming from the side the sun is on */
+#sunlight .sun-warm {
+    opacity: var(--sun-warm, 0);
+    background: radial-gradient(ellipse 70% 60% at 15% 20%, rgba(255, 196, 120, .16), transparent 70%)
+}
+
+#sunlight[data-side="right"] .sun-warm {
+    background: radial-gradient(ellipse 70% 60% at 85% 20%, rgba(255, 170, 90, .18), transparent 70%)
+}
+
+@keyframes sunDrift {
+    from {
+        translate: -1.2% -.6%
+    }
+    to {
+        translate: 1.2% .8%
+    }
+}
+
+@keyframes sunLeaves {
+    from {
+        rotate: -1deg;
+        translate: -.4% 0
+    }
+    to {
+        rotate: 1.2deg;
+        translate: .5% .3%
+    }
+}
+
+/* ---------- 2. gold foil ---------- */
+.foil-text {
+    background: linear-gradient(105deg, #7c5519 0%, #a87a26 22%, #d7b057 38%, #f0d68c 47%, #f7e4a8 50%, #e6c470 54%, #b38530 70%, #7c5519 100%);
+    background-size: 320% 100%;
+    background-position: var(--foil, 50%) 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 .5px 0 rgba(70, 45, 10, .35))
+}
+
+@supports not ((-webkit-background-clip:text) or (background-clip:text)) {
+    .foil-text {
+        color: #a8792a;
+        -webkit-text-fill-color: currentColor;
+        background: none
+    }
+}
+
+.ticket .foil-text {
+    filter: drop-shadow(0 .5px 0 rgba(70, 45, 10, .5))
+}
+
+.foil-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .34) 47%, rgba(255, 255, 255, .55) 50%, rgba(255, 244, 214, .34) 53%, transparent 62%);
+    background-size: 320% 100%;
+    background-position: var(--foil, 50%) 50%
+}
+
+.label-tape.foil-shine::after {
+    background-image: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .16) 48%, rgba(255, 255, 255, .3) 50%, rgba(255, 255, 255, .16) 52%, transparent 60%)
+}
+
+.bq-btn .mini.foil-shine {
+    position: relative
+}
+
+.bq-btn .mini.foil-shine::after {
+    display: none
+}
+
+/* ---------- 3. torn edges: every section is a torn piece of paper ---------- */
+.torn-band {
+    -webkit-mask-image: var(--tear-top), linear-gradient(#000, #000), var(--tear-bot);
+    mask-image: var(--tear-top), linear-gradient(#000, #000), var(--tear-bot);
+    -webkit-mask-size: 640px 18px, 100% calc(100% - 32px), 640px 18px;
+    mask-size: 640px 18px, 100% calc(100% - 32px), 640px 18px;
+    -webkit-mask-position: var(--tear-x, 0) 0, center, var(--tear-x, 0) 100%;
+    mask-position: var(--tear-x, 0) 0, center, var(--tear-x, 0) 100%;
+    -webkit-mask-repeat: repeat-x, no-repeat, repeat-x;
+    mask-repeat: repeat-x, no-repeat, repeat-x;
+    margin-block: -6px
+}
+
+/* ---------- 4. index tabs on the right edge ---------- */
+.book-tabs {
+    position: fixed;
+    z-index: 145;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease
+}
+
+html.locked .book-tabs, html.lyrics-big .book-tabs, html.bloom-open .book-tabs {
+    opacity: 0;
+    transform: translate(30px, -50%)
+}
+
+.book-tabs .bt {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px 0 9px;
+    margin-right: -1px;
+    background: var(--tc);
+    color: #3a2d24;
+    text-decoration: none;
+    border-radius: 8px 0 0 8px;
+    white-space: nowrap;
+    box-shadow: -2px 2px 4px rgba(40, 25, 15, .18), inset 0 1px 0 rgba(255, 255, 255, .5);
+    transform: translateX(calc(100% - 30px));
+    transition: transform .35s cubic-bezier(.2, .8, .25, 1);
+    -webkit-tap-highlight-color: transparent
+}
+
+.book-tabs .bt-i {
+    width: 14px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1;
+    opacity: .8
+}
+
+.book-tabs .bt-l {
+    font-size: 20px;
+    line-height: 1
+}
+
+.book-tabs .bt.on {
+    transform: translateX(calc(100% - 40px))
+}
+
+.book-tabs .bt:hover, .book-tabs .bt:focus-visible {
+    transform: translateX(0);
+    outline: none
+}
+
+html.night .book-tabs .bt {
+    filter: brightness(.72) saturate(.85)
+}
+
+@media (max-width: 640px) {
+    .book-tabs {
+        gap: 4px
+    }
+
+    .book-tabs .bt {
+        height: 28px;
+        padding: 0 10px 0 7px;
+        transform: translateX(calc(100% - 22px))
+    }
+
+    .book-tabs .bt.on {
+        transform: translateX(calc(100% - 30px))
+    }
+
+    .book-tabs .bt-i {
+        font-size: 11px;
+        width: 11px
+    }
+
+    .book-tabs .bt-l {
+        font-size: 18px
+    }
+}
+
+/* ---------- 5. depth: the scrapbook's pieces float (js sets their translate) ---------- */
+.collage.free > * {
+    transition: translate .5s cubic-bezier(.2, .8, .3, 1)
+}
+
+/* ---------- 6. handwritten page numbers ---------- */
+.has-page-no {
+    position: relative
+}
+
+.page-no {
+    position: absolute;
+    right: clamp(18px, 4vw, 48px);
+    bottom: clamp(14px, 2.4vw, 26px);
+    z-index: 2;
+    font-size: 22px;
+    line-height: 1;
+    color: #8a7a6c;
+    opacity: .75;
+    transform: rotate(-3deg);
+    pointer-events: none
+}
+
+.page-no.even {
+    right: auto;
+    left: clamp(18px, 4vw, 48px);
+    transform: rotate(2deg)
+}
+
+.sky-band .page-no, .cork .page-no {
+    color: #e8dccb;
+    opacity: .6
+}
+
+.page-no.last {
+    position: static;
+    display: block;
+    margin-top: 18px;
+    transform: rotate(-2deg)
+}
