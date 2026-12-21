@@ -18,7 +18,7 @@
     }, C.bookLook || {});
     if (C.bookLook === false) return;
     const root = document.documentElement;
-    const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+    const svgData = s => "data:image/svg+xml," + encodeURIComponent(s), svgUrl = s => `url("${svgData(s)}")`;
 
     // the phone's tilt, shared by the foil and the depth (iPhones only send it once she has allowed motion, e.g. for the shaking hearts)
     const tilt = {x: 0, y: 0, live: false};
@@ -29,31 +29,59 @@
         tilt.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 35));
     });
 
-    /* ---------- 1. sunlight through a window ---------- */
+    /* ---------- 1. sunlight through a window ----------
+       Drawn once into a single small picture (the light is soft anyway, so half resolution looks the same) and
+       redrawn every few minutes as the sun moves: one layer over the page instead of several keeps scrolling smooth. */
     if (L.sunlight) {
         const sun = document.createElement("div");
         sun.id = "sunlight";
         sun.setAttribute("aria-hidden", "true");
-        // the window: four bright panes with the frame's shadow between them, softened like real light
-        const frame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-            <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter></defs>
-            <g filter="url(#b)"><path fill="rgb(70,45,20)" fill-opacity=".09" fill-rule="evenodd" d="M-200-200H1200V1200H-200Z M170 90H830V860H170Z"/>
-            <rect x="485" y="90" width="30" height="770" fill="rgb(60,38,18)" fill-opacity=".17"/>
-            <rect x="170" y="452" width="660" height="30" fill="rgb(60,38,18)" fill-opacity=".17"/></g></svg>`;
-        // a branch of leaves just outside the window
-        let leaves = "";
+        document.body.appendChild(sun);
+        let leaves = "";                                                   // a branch of leaves just outside the window
         for (let k = 0; k < 16; k++) {
             const t = k / 15, x = 560 + t * 420 + Math.sin(k * 2.3) * 30,
                 y = 200 + Math.sin(t * 3.1) * 70 + t * 60 + (k % 2 ? 30 : -24);
             leaves += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(34 + (k % 3) * 9)}" ry="15" transform="rotate(${(k % 2 ? 35 : -40) + k * 4} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
         }
-        const leaf = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-            <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-            <g filter="url(#b)" fill="rgb(55,40,20)" fill-opacity=".14"><path d="M1040 190C900 230 760 220 560 300" fill="none" stroke="rgb(55,40,20)" stroke-opacity=".15" stroke-width="10"/>${leaves}</g></svg>`;
-        sun.innerHTML = `<div class="sun-warm"></div><div class="sun-frame"></div><div class="sun-leaves"></div>`;
-        sun.querySelector(".sun-frame").style.backgroundImage = svgUrl(frame);
-        sun.querySelector(".sun-leaves").style.backgroundImage = svgUrl(leaf);
-        document.body.appendChild(sun);
+        let url = "", key = "";
+
+        function draw(day, up) {
+            const W = Math.max(320, Math.round(innerWidth / 2)), H = Math.max(320, Math.round(innerHeight / 2));
+            const skew = ((day - .5) * 44).toFixed(1), shift = ((day - .5) * -180).toFixed(0),
+                warm = Math.max(0, 1 - up * 1.4), right = day >= .5;
+            const k2 = `${W}x${H}|${skew}|${warm.toFixed(2)}`;
+            if (k2 === key) return;
+            key = k2;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+                <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+                <filter id="c" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+                <radialGradient id="w" cx="${right ? .85 : .15}" cy=".2" r=".6"><stop offset="0" stop-color="rgb(255,${right ? 170 : 196},${right ? 90 : 120})" stop-opacity="${(.17 * warm).toFixed(3)}"/><stop offset="1" stop-color="rgb(255,190,110)" stop-opacity="0"/></radialGradient></defs>
+                <rect x="-100" y="-100" width="1200" height="1200" fill="url(#w)"/>
+                <g transform="translate(${shift} 0) translate(500 0) skewX(${skew}) translate(-500 0)">
+                  <g filter="url(#b)"><path fill="rgb(70,45,20)" fill-opacity=".09" fill-rule="evenodd" d="M-400-200H1400V1200H-400Z M170 90H830V860H170Z"/>
+                    <rect x="485" y="90" width="30" height="770" fill="rgb(60,38,18)" fill-opacity=".17"/><rect x="170" y="452" width="660" height="30" fill="rgb(60,38,18)" fill-opacity=".17"/></g>
+                  <g filter="url(#c)" fill="rgb(55,40,20)" fill-opacity=".14"><path d="M1040 190C900 230 760 220 560 300" fill="none" stroke="rgb(55,40,20)" stroke-opacity=".15" stroke-width="10"/>${leaves}</g>
+                </g></svg>`;
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const c = document.createElement("canvas");
+                    c.width = W;
+                    c.height = H;
+                    c.getContext("2d").drawImage(img, 0, 0, W, H);
+                    c.toBlob(b => {
+                        if (!b) return;
+                        const u = URL.createObjectURL(b);
+                        sun.style.backgroundImage = `url(${u})`;
+                        if (url) URL.revokeObjectURL(url);
+                        url = u;
+                    }, "image/png");
+                } catch (e) {
+                    sun.style.backgroundImage = svgUrl(svg);
+                }
+            };
+            img.src = svgData(svg);
+        }
 
         // where the sun is: low from the left in the morning, high at noon, low and golden from the right in the evening (Kathmandu time)
         function light() {
@@ -61,40 +89,55 @@
             const day = (h - 5.5) / 13;                                    // 0 at 5:30am, 1 at 6:30pm
             const up = day > 0 && day < 1 ? Math.sin(Math.PI * day) : 0;   // how high the sun is
             sun.style.setProperty("--sun-a", (Math.min(1, up * 2.2)).toFixed(2));              // fades in at dawn, out at dusk
-            sun.style.setProperty("--sun-skew", ((day - .5) * 44).toFixed(1) + "deg");        // the shadows lean with the sun
-            sun.style.setProperty("--sun-x", ((day - .5) * -18).toFixed(1) + "%");            // and slide across the page
-            sun.style.setProperty("--sun-warm", (Math.max(0, 1 - up * 1.4)).toFixed(2));      // morning and evening light is warmer
-            sun.dataset.side = day < .5 ? "left" : "right";
+            if (up > 0) draw(Math.max(0, Math.min(1, day)), up);
         }
 
         light();
         setInterval(light, 5 * 6e4);
+        let rw = innerWidth;
+        addEventListener("resize", () => {
+            if (Math.abs(innerWidth - rw) > 80) {
+                rw = innerWidth;
+                key = "";
+                light();
+            }
+        });
     }
 
     /* ---------- 2. gold foil that catches the light ---------- */
     if (L.foil) {
         // gold lettering on the cover, the ticket and the end; a glossy shine on the label tapes and the wax seals
         [".plate-title", ".ticket b", ".end-title em", ".bp-name"].forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add("foil-text")));
-        [".label-tape", ".wax", ".seal-btn", ".bq-btn .mini"].forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add("foil-shine")));
-        let mouse = null, last = -1, t0 = performance.now();
+        [".label-tape", ".wax", ".seal-btn"].forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add("foil-shine")));
+        // only the shiny pieces get the light's position (setting it on the whole page would make the browser recheck every element, every frame)
+        const shiny = [...document.querySelectorAll(".foil-text,.foil-shine")], onScreen = new Set();
+        const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))) : null;
+        if (io) shiny.forEach(el => io.observe(el)); else shiny.forEach(el => onScreen.add(el));
+        let mouse = null, last = -1, t0 = performance.now(), lastT = 0;
         addEventListener("pointermove", e => {
             if (e.pointerType === "mouse") mouse = e.clientX / innerWidth;
         }, {passive: true});
 
         function shine(now) {
+            if (now - lastT < 33) {
+                if (!document.hidden) requestAnimationFrame(shine);
+                return;
+            }   // 30 times a second is plenty for a shine
+            lastT = now;
             let x;
             if (mouse != null) x = mouse;                                  // computer: the light follows the mouse
             else if (tilt.live) x = .5 + tilt.x * .55;                     // phone: tilt it and the light moves
             else x = .5 + Math.sin((now - t0) / 2600) * .38 + (scrollY / innerHeight % 2 - 1) * .08;   // otherwise it drifts, and moves as she scrolls
             x = Math.max(0, Math.min(1, x));
-            if (Math.abs(x - last) > .003) {
+            if (Math.abs(x - last) > .004 && onScreen.size) {
                 last = x;
-                root.style.setProperty("--foil", (x * 100).toFixed(1) + "%");
+                const v = (x * 100).toFixed(1) + "%";
+                onScreen.forEach(el => el.style.setProperty("--foil", v));
             }
             if (!document.hidden) requestAnimationFrame(shine);
         }
 
-        if (reduceMotion) root.style.setProperty("--foil", "50%");
+        if (reduceMotion) shiny.forEach(el => el.style.setProperty("--foil", "50%"));
         else {
             requestAnimationFrame(shine);
             document.addEventListener("visibilitychange", () => {
@@ -119,6 +162,7 @@
         document.querySelectorAll(".band").forEach((b, i) => {
             b.classList.add("torn-band");
             b.style.setProperty("--tear-x", (i * 211 % W) + "px");
+            b.insertAdjacentHTML("afterbegin", `<span class="tear t" aria-hidden="true"></span><span class="tear b" aria-hidden="true"></span>`);
         });
     }
 
@@ -180,9 +224,13 @@
         const frame = () => {
             raf = 0;
             if (!on) return;
-            const mid = innerHeight / 2;
+            const mid = innerHeight / 2, rects = new Map();
             pieces.forEach(p => {
-                const r = p.spread.getBoundingClientRect();
+                let r = rects.get(p.spread);
+                if (!r) {
+                    r = p.spread.getBoundingClientRect();
+                    rects.set(p.spread, r);
+                }
                 if (r.bottom < -200 || r.top > innerHeight + 200) return;
                 const dy = Math.max(-26, Math.min(26, (r.top + r.height / 2 - mid) * -p.d)),
                     dx = tilt.live ? tilt.x * p.d * 160 : 0;

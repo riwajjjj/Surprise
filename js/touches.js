@@ -21,7 +21,7 @@
             });
             return ok;
         });
-        const devs = C.developPhotos === false ? [] : [...document.querySelectorAll(".hero-collage .ph, .collage .ph, .clip-pol .ph, .keep .ph, .film .ph")].filter(ph => !ph.classList.contains("shot-ph"));   // screenshots don't "develop"
+        const devs = C.developPhotos === false ? [] : [...document.querySelectorAll(".hero-collage .ph, .collage .ph, .clip-pol .ph, .keep .ph")].filter(ph => !ph.classList.contains("shot-ph"));   // screenshots don't "develop"
         devs.forEach(ph => ph.classList.add("undev"));
         // developing, like a real instant photo: it starts almost black, the picture slowly rises out of the dark,
         // the colour comes in last, then the date stamp. Tapping one while it develops shakes it and hurries it along.
@@ -49,17 +49,24 @@
                 img.addEventListener("error", () => ph.classList.remove("undev"), {once: true});
                 return;
             }
-            const st = ph.querySelector(".date-stamp"), from = getComputedStyle(img).filter;
+            // a grey, soft copy of the photo sits on top and fades away, under the dark that fades first:
+            // only fading (no animated filters), so phones can do it without redrawing the photo every frame
+            const st = ph.querySelector(".date-stamp"), ghost = img.cloneNode();
+            ghost.className = "dev-ghost";
+            ghost.removeAttribute("loading");
+            ghost.alt = "";
+            ghost.setAttribute("aria-hidden", "true");
+            ph.insertBefore(ghost, img.nextSibling);
             ph.classList.add("developing");
             ph.classList.remove("undev");
-            const to = getComputedStyle(img).filter, o = {duration: DEV, fill: "both"};
+            const o = {duration: DEV, fill: "both"};
             const anims = [
                 ph.animate([{opacity: 1}, {opacity: .96, offset: .15}, {opacity: 0}], {
                     ...o,
                     easing: "cubic-bezier(.4,0,.6,1)",
                     pseudoElement: "::before"
                 }),
-                img.animate([{filter: from}, {filter: to}], {
+                ghost.animate([{opacity: 1}, {opacity: .9, offset: .35}, {opacity: 0}], {
                     ...o,
                     duration: DEV * 1.15,
                     easing: "cubic-bezier(.55,0,.45,1)"
@@ -70,6 +77,7 @@
             Promise.all(anims.map(a => a.finished)).then(() => {
                 ph.classList.remove("developing");
                 anims.forEach(a => a.cancel());
+                ghost.remove();
                 ph._dev = null;
             }).catch(() => {
             });

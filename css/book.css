@@ -1,72 +1,18 @@
 /* book.css: the finishing touches (js/book.js): sunlight, gold foil, torn edges, index tabs, depth, page numbers */
 
-/* ---------- 1. sunlight through a window, moving with the time of day ---------- */
+/* ---------- 1. sunlight through a window, moving with the time of day (one pre-drawn layer, see js/book.js) ---------- */
 #sunlight {
     position: fixed;
-    inset: -12%;
+    inset: -3%;
     z-index: 130;
     pointer-events: none;
     opacity: calc(var(--sun-a, 0) * .95);
-    transition: opacity 3s ease
+    transition: opacity 3s ease;
+    background-size: 100% 100%
 }
 
 html.locked #sunlight, html.night #sunlight {
     opacity: 0
-}
-
-#sunlight > div {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center
-}
-
-#sunlight .sun-frame {
-    transform: translateX(var(--sun-x, 0)) skewX(var(--sun-skew, 0deg)) scale(1.15);
-    animation: sunDrift 70s ease-in-out infinite alternate
-}
-
-#sunlight .sun-leaves {
-    transform: translateX(var(--sun-x, 0)) skewX(var(--sun-skew, 0deg)) scale(1.15);
-    transform-origin: 20% 0
-}
-
-#sunlight .sun-leaves {
-    animation: sunLeaves 7s ease-in-out infinite alternate
-}
-
-#sunlight[data-side="right"] .sun-leaves {
-    transform-origin: 80% 0
-}
-
-/* warm morning and evening light, coming from the side the sun is on */
-#sunlight .sun-warm {
-    opacity: var(--sun-warm, 0);
-    background: radial-gradient(ellipse 70% 60% at 15% 20%, rgba(255, 196, 120, .16), transparent 70%)
-}
-
-#sunlight[data-side="right"] .sun-warm {
-    background: radial-gradient(ellipse 70% 60% at 85% 20%, rgba(255, 170, 90, .18), transparent 70%)
-}
-
-@keyframes sunDrift {
-    from {
-        translate: -1.2% -.6%
-    }
-    to {
-        translate: 1.2% .8%
-    }
-}
-
-@keyframes sunLeaves {
-    from {
-        rotate: -1deg;
-        translate: -.4% 0
-    }
-    to {
-        rotate: 1.2deg;
-        translate: .5% .3%
-    }
 }
 
 /* ---------- 2. gold foil ---------- */
@@ -117,17 +63,46 @@ html.locked #sunlight, html.night #sunlight {
     display: none
 }
 
-/* ---------- 3. torn edges: every section is a torn piece of paper ---------- */
+/* ---------- 3. torn edges: every section is a torn piece of paper ----------
+   (small paper-coloured torn strips over the top and bottom edge: cheap, unlike masking the whole section) */
 .torn-band {
-    -webkit-mask-image: var(--tear-top), linear-gradient(#000, #000), var(--tear-bot);
-    mask-image: var(--tear-top), linear-gradient(#000, #000), var(--tear-bot);
-    -webkit-mask-size: 640px 18px, 100% calc(100% - 32px), 640px 18px;
-    mask-size: 640px 18px, 100% calc(100% - 32px), 640px 18px;
-    -webkit-mask-position: var(--tear-x, 0) 0, center, var(--tear-x, 0) 100%;
-    mask-position: var(--tear-x, 0) 0, center, var(--tear-x, 0) 100%;
-    -webkit-mask-repeat: repeat-x, no-repeat, repeat-x;
-    mask-repeat: repeat-x, no-repeat, repeat-x;
-    margin-block: -6px
+    position: relative
+}
+
+.torn-band > .tear {
+    position: absolute;
+    left: 0;
+    right: 0;
+    max-width: none;
+    margin: 0;
+    height: 18px;
+    z-index: 3;
+    pointer-events: none;
+    background: var(--paper, #f3ece1);
+    -webkit-mask-size: 640px 18px;
+    mask-size: 640px 18px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x
+}
+
+.torn-band > .tear.t {
+    top: -1px;
+    -webkit-mask-image: var(--tear-bot);
+    mask-image: var(--tear-bot);
+    -webkit-mask-position: var(--tear-x, 0) 0;
+    mask-position: var(--tear-x, 0) 0
+}
+
+.torn-band > .tear.b {
+    bottom: -1px;
+    -webkit-mask-image: var(--tear-top);
+    mask-image: var(--tear-top);
+    -webkit-mask-position: calc(var(--tear-x, 0px) + 300px) 0;
+    mask-position: calc(var(--tear-x, 0px) + 300px) 0
+}
+
+html.night .torn-band > .tear {
+    filter: brightness(.62) saturate(.8)
 }
 
 /* ---------- 4. index tabs on the right edge ---------- */

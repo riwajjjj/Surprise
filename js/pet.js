@@ -195,8 +195,22 @@
             y: [40, 100],
             size: [9, 16]
         });
-        const look = (x, y) => {                         // pupils + a little head turn toward a point on the screen
-            const r = svgEl.getBoundingClientRect();
+        let lookXY = null, lookRaf = 0, lookRect = null;
+        const look = (x, y) => {                         // pupils + a little head turn toward a point on the screen (at most once a frame)
+            lookXY = [x, y];
+            if (!lookRaf) lookRaf = requestAnimationFrame(() => {
+                lookRaf = 0;
+                if (lookXY) lookNow(...lookXY);
+            });
+        };
+        addEventListener("resize", () => {
+            lookRect = null;
+        });
+        addEventListener("scroll", () => {
+            lookRect = null;
+        }, {passive: true});
+        const lookNow = (x, y) => {
+            const r = lookRect || (lookRect = svgEl.getBoundingClientRect());
             if (!r.width) return;
             const vx = (x - r.left) / r.width * 200 - 82, vy = (y - r.top) / r.height * 152 - 89;
             const d = Math.hypot(vx, vy) || 1, k = Math.min(1, d / 120);
@@ -204,6 +218,7 @@
             tilt.style.setProperty("--look", `${Math.max(-6, Math.min(6, vx / 22)).toFixed(1)}deg`);
         };
         const lookAhead = () => {
+            lookXY = null;
             eyes.style.transform = "";
             tilt.style.setProperty("--look", "0deg");
         };
