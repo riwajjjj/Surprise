@@ -290,13 +290,13 @@ window.CONFIG = {
             "i'm proud of u. not for anything in particular. just for being u, every single day.",
             "when u go quiet and lean on me, that's my favourite kind of conversation.",
             "if this jar ever runs empty, tell me. i'll fill it again. and again.",
+            "half my texts to u have no point. i just wanted to hear from u.",
             {text: "the multiple-choice question. best exam i ever set. 100% pass rate ♡", kind: "joke"},
-            {text: "\"just friends\" — us, for a whole year, lying to everyone. mostly ourselves.", kind: "joke"},
-            {text: "the face u make when we run out of things to say? still my favourite face.", kind: "joke"},
-            {text: "kulekhani. that's the whole note. u know ♡", kind: "joke"},
+            {text: "the first time u said i love u. i acted calm. i was not calm.", kind: "joke"},
+            {text: "\"WHT I DONT DISPISE U\" — still the best not-quite-yes i've ever gotten", kind: "joke"},
             {text: "love story is track one for a reason. no, i'm not telling u the reason.", kind: "joke"},
             {text: "one hug, any time, no questions asked", kind: "coupon"},
-            {text: "one trip to our comfort place, my treat", kind: "coupon"},
+            {text: "one \"i'm sorry\" from me, even if i'm sure i'm right", kind: "coupon"},
             {text: "winning the next argument automatically. use it wisely", kind: "coupon"}
         ]
     },
