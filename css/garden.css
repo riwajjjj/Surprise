@@ -1,82 +1,597 @@
 /* garden.css: our little garden */
 
 /* ---------- our little garden: a tulip for every month ---------- */
-.garden{position:relative;width:min(360px,92%);margin:0 auto;padding:14px 14px 18px;background:var(--card);text-align:center;
-    transform:rotate(-1.2deg);box-shadow:0 1px 2px rgba(40,25,15,.15),0 22px 30px -20px rgba(40,25,15,.55)}
-.garden svg{display:block;width:100%;height:auto;background:#f3ead8}
-.garden-cap{margin:14px 0 2px;font-size:29px;line-height:1.1;color:var(--cherry)}
-.garden-sub{margin:0;color:var(--soft)}
-.garden .sway{transform-box:view-box;animation:sway 5.5s ease-in-out var(--sd,0s) infinite alternate;animation-play-state:paused}
-.garden.live .sway{animation-play-state:running}
-@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.garden {
+    position: relative;
+    width: min(360px, 92%);
+    margin: 0 auto;
+    padding: 14px 14px 18px;
+    background: var(--card);
+    text-align: center;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 1px 2px rgba(40, 25, 15, .15), 0 22px 30px -20px rgba(40, 25, 15, .55)
+}
+
+.garden svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #f3ead8
+}
+
+.garden-cap {
+    margin: 14px 0 2px;
+    font-size: 29px;
+    line-height: 1.1;
+    color: var(--cherry)
+}
+
+.garden-sub {
+    margin: 0;
+    color: var(--soft)
+}
+
+.garden .sway {
+    transform-box: view-box;
+    animation: sway 5.5s ease-in-out var(--sd, 0s) infinite alternate;
+    animation-play-state: paused
+}
+
+.garden.live .sway {
+    animation-play-state: running
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-1.8deg)
+    }
+    to {
+        transform: rotate(1.8deg)
+    }
+}
+
 /* the window: sun & clouds by day, moon & stars in night mode */
-#gardenSvg .g-day{transition:opacity 2s}
-#gardenSvg .g-night{opacity:0;transition:opacity 2s}
-#gardenSvg stop{transition:stop-color 2s}
+#gardenSvg .g-day {
+    transition: opacity 2s
+}
+
+#gardenSvg .g-night {
+    opacity: 0;
+    transition: opacity 2s
+}
+
+#gardenSvg stop {
+    transition: stop-color 2s
+}
 
 /* ---------- the planting diary: kraft tags beside the window, one per tulip ---------- */
-.garden-wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,270px);gap:clamp(36px,6vw,80px);justify-content:center;align-items:center}
-.garden-wrap .garden{width:100%}
-.garden-log{display:grid;gap:16px}
-.garden-log-title{margin:0 0 2px;font-size:30px;line-height:1;color:#2c5444;transform:rotate(-2deg)}
-.garden-log .m-tag:nth-child(even){--r:-2deg}
-.garden-log .m-tag:nth-child(odd){--r:1.5deg;margin-left:14px}
-.garden-log .m-tag:last-child{background-color:#e8d6b9;opacity:.85}
-.garden-log .m-tag .val{font-size:22px}
-@media (max-width:760px){
-    .garden-wrap{grid-template-columns:minmax(0,360px);gap:30px}
-    .garden-wrap .garden{width:92%;margin:0 auto}
-    .garden-log{width:86%;margin:0 auto}
-    .garden-log-title{text-align:center}
-    .garden-log .m-tag:nth-child(odd){margin-left:0}
+.garden-wrap {
+    display: grid;
+    grid-template-columns:minmax(0, 360px) minmax(0, 270px);
+    gap: clamp(36px, 6vw, 80px);
+    justify-content: center;
+    align-items: center
 }
-/* ---------- the bloom: a tulip opening on your monthly anniversary ---------- */
-#gardenSvg .g-tw{transform-box:fill-box;transform-origin:center;animation:gTw 2.6s ease-in-out var(--d,0s) infinite}
-@keyframes gTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-/* the bud is ready: the card glows and asks to be watched */
-.garden.ready{cursor:pointer;animation:gReady 2.4s ease-in-out infinite}
-@keyframes gReady{0%,100%{box-shadow:0 1px 2px rgba(40,25,15,.15),0 22px 30px -20px rgba(40,25,15,.55),0 0 0 0 rgba(255,214,150,0)}
-    50%{box-shadow:0 1px 2px rgba(40,25,15,.15),0 22px 30px -20px rgba(40,25,15,.55),0 0 34px 6px rgba(255,214,150,.75)}}
-.garden.ready .garden-sub{color:var(--cherry);animation:gBlink 1.6s ease-in-out infinite}
-@keyframes gBlink{50%{opacity:.45}}
 
-html.bloom-open{overflow:hidden}
-.bloom-stage{position:fixed;inset:0;z-index:170;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;
-    background:radial-gradient(ellipse at 50% 46%,#2e1e3e,#0a0816 70%);color:#fbeee4;text-align:center;
-    opacity:0;transition:opacity .8s ease;overflow-x:hidden;overflow-y:auto;cursor:default;justify-content:safe center}
-.bloom-stage.on{opacity:1}
-.bloom-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
-    background:radial-gradient(circle at 50% 44%,rgba(255,200,170,.35),rgba(224,122,143,.12) 34%,transparent 62%)}
-.bloom-stage.open::before{opacity:1}
-.bloom-sky{position:absolute;inset:0;pointer-events:none}
-.bloom-sky i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:#fff6dc;opacity:.2;animation:bTw 3.4s ease-in-out var(--d) infinite}
-@keyframes bTw{50%{opacity:.9}}
-.bloom-kicker{position:relative;margin:0;font-size:13px;letter-spacing:.3em;opacity:.65}
-.bloom-hush{position:relative;margin:0 0 8px;font-size:26px;color:#f3c9d2;transition:opacity 1s ease}
-.bloom-stage.open .bloom-hush{opacity:0}
-.bloom-slot{position:relative;z-index:1}
-.bloom-slot .garden{width:min(400px,84vw,calc(100vh - 330px));width:min(400px,84vw,calc(100dvh - 330px));min-width:200px;margin:0;padding:12px 12px 14px;transform:rotate(-1deg) scale(.92);
-    transition:transform 1.4s cubic-bezier(.2,.8,.2,1),box-shadow 2s ease;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
-.bloom-stage.on .bloom-slot .garden{transform:rotate(-1deg) scale(1)}
-.bloom-stage.open .bloom-slot .garden{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 70px 10px rgba(255,205,160,.35)}
-.bloom-slot .garden-cap,.bloom-slot .garden-sub{display:none}
-.bloom-title,.bloom-note,.bloom-seed,.bloom-close{position:relative;z-index:2;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
-.bloom-title{margin:14px 0 0;font-size:clamp(34px,8vw,48px);line-height:1;font-weight:400;color:#ffd7df;text-shadow:0 2px 18px rgba(255,140,170,.5)}
-.bloom-note{max-width:min(440px,88vw);margin:4px 0 0;font-size:24px;line-height:1.2;transition-delay:.7s}
-.bloom-seed{margin:8px 0 0;font-size:12px;opacity:0;transition-delay:1.9s}
-.bloom-stage.open .bloom-title,.bloom-stage.open .bloom-note{opacity:1;transform:none}
-.bloom-stage.open .bloom-seed{opacity:.6;transform:none}
-.bloom-close{margin-top:14px;padding:6px 20px 8px;border:1.5px solid rgba(255,215,223,.55);border-radius:999px;background:transparent;color:#ffd7df;font-size:22px;cursor:pointer;pointer-events:none}
-.bloom-stage.done .bloom-close{opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
-.bloom-stage.done{cursor:pointer}
-.bloom-burst{position:absolute;left:50%;top:40%;width:0;height:0;z-index:3;pointer-events:none}
-@media (max-height:700px){.bloom-hush{display:none}.bloom-title{margin-top:8px;font-size:34px}.bloom-note{font-size:20px}.bloom-close{margin-top:10px}}
-@media (max-height:540px){.bloom-kicker{display:none}}
+.garden-wrap .garden {
+    width: 100%
+}
+
+.garden-log {
+    display: grid;
+    gap: 16px
+}
+
+.garden-log-title {
+    margin: 0 0 2px;
+    font-size: 30px;
+    line-height: 1;
+    color: #2c5444;
+    transform: rotate(-2deg)
+}
+
+.garden-log .m-tag:nth-child(even) {
+    --r: -2deg
+}
+
+.garden-log .m-tag:nth-child(odd) {
+    --r: 1.5deg;
+    margin-left: 14px
+}
+
+.garden-log .m-tag:last-child {
+    background-color: #e8d6b9;
+    opacity: .85
+}
+
+.garden-log .m-tag .val {
+    font-size: 22px
+}
+
+@media (max-width: 760px) {
+    .garden-wrap {
+        grid-template-columns:minmax(0, 360px);
+        gap: 30px
+    }
+
+    .garden-wrap .garden {
+        width: 92%;
+        margin: 0 auto
+    }
+
+    .garden-log {
+        width: 86%;
+        margin: 0 auto
+    }
+
+    .garden-log-title {
+        text-align: center
+    }
+
+    .garden-log .m-tag:nth-child(odd) {
+        margin-left: 0
+    }
+}
+
+/* ---------- the bloom: a tulip opening on your monthly anniversary ---------- */
+#gardenSvg .g-tw {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gTw 2.6s ease-in-out var(--d, 0s) infinite
+}
+
+@keyframes gTw {
+    0%, 100% {
+        opacity: 0;
+        transform: scale(.3) rotate(0)
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg)
+    }
+}
+
+/* the bud is ready: the card glows and asks to be watched */
+.garden.ready {
+    cursor: pointer;
+    animation: gReady 2.4s ease-in-out infinite
+}
+
+@keyframes gReady {
+    0%, 100% {
+        box-shadow: 0 1px 2px rgba(40, 25, 15, .15), 0 22px 30px -20px rgba(40, 25, 15, .55), 0 0 0 0 rgba(255, 214, 150, 0)
+    }
+    50% {
+        box-shadow: 0 1px 2px rgba(40, 25, 15, .15), 0 22px 30px -20px rgba(40, 25, 15, .55), 0 0 34px 6px rgba(255, 214, 150, .75)
+    }
+}
+
+.garden.ready .garden-sub {
+    color: var(--cherry);
+    animation: gBlink 1.6s ease-in-out infinite
+}
+
+@keyframes gBlink {
+    50% {
+        opacity: .45
+    }
+}
+
+html.bloom-open {
+    overflow: hidden
+}
+
+.bloom-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 170;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 20px;
+    background: radial-gradient(ellipse at 50% 46%, #2e1e3e, #0a0816 70%);
+    color: #fbeee4;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .8s ease;
+    overflow-x: hidden;
+    overflow-y: auto;
+    cursor: default;
+    justify-content: safe center
+}
+
+.bloom-stage.on {
+    opacity: 1
+}
+
+.bloom-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+    background: radial-gradient(circle at 50% 44%, rgba(255, 200, 170, .35), rgba(224, 122, 143, .12) 34%, transparent 62%)
+}
+
+.bloom-stage.open::before {
+    opacity: 1
+}
+
+.bloom-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none
+}
+
+.bloom-sky i {
+    position: absolute;
+    width: var(--z);
+    height: var(--z);
+    border-radius: 50%;
+    background: #fff6dc;
+    opacity: .2;
+    animation: bTw 3.4s ease-in-out var(--d) infinite
+}
+
+@keyframes bTw {
+    50% {
+        opacity: .9
+    }
+}
+
+.bloom-kicker {
+    position: relative;
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: .3em;
+    opacity: .65
+}
+
+.bloom-hush {
+    position: relative;
+    margin: 0 0 8px;
+    font-size: 26px;
+    color: #f3c9d2;
+    transition: opacity 1s ease
+}
+
+.bloom-stage.open .bloom-hush {
+    opacity: 0
+}
+
+.bloom-slot {
+    position: relative;
+    z-index: 1
+}
+
+.bloom-slot .garden {
+    width: min(400px, 84vw, calc(100vh - 330px));
+    width: min(400px, 84vw, calc(100dvh - 330px));
+    min-width: 200px;
+    margin: 0;
+    padding: 12px 12px 14px;
+    transform: rotate(-1deg) scale(.92);
+    transition: transform 1.4s cubic-bezier(.2, .8, .2, 1), box-shadow 2s ease;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7)
+}
+
+.bloom-stage.on .bloom-slot .garden {
+    transform: rotate(-1deg) scale(1)
+}
+
+.bloom-stage.open .bloom-slot .garden {
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 70px 10px rgba(255, 205, 160, .35)
+}
+
+.bloom-slot .garden-cap, .bloom-slot .garden-sub {
+    display: none
+}
+
+.bloom-title, .bloom-note, .bloom-seed, .bloom-close {
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1.2s ease, transform 1.2s ease
+}
+
+.bloom-title {
+    margin: 14px 0 0;
+    font-size: clamp(34px, 8vw, 48px);
+    line-height: 1;
+    font-weight: 400;
+    color: #ffd7df;
+    text-shadow: 0 2px 18px rgba(255, 140, 170, .5)
+}
+
+.bloom-note {
+    max-width: min(440px, 88vw);
+    margin: 4px 0 0;
+    font-size: 24px;
+    line-height: 1.2;
+    transition-delay: .7s
+}
+
+.bloom-seed {
+    margin: 8px 0 0;
+    font-size: 12px;
+    opacity: 0;
+    transition-delay: 1.9s
+}
+
+.bloom-stage.open .bloom-title, .bloom-stage.open .bloom-note {
+    opacity: 1;
+    transform: none
+}
+
+.bloom-stage.open .bloom-seed {
+    opacity: .6;
+    transform: none
+}
+
+.bloom-close {
+    margin-top: 14px;
+    padding: 6px 20px 8px;
+    border: 1.5px solid rgba(255, 215, 223, .55);
+    border-radius: 999px;
+    background: transparent;
+    color: #ffd7df;
+    font-size: 22px;
+    cursor: pointer;
+    pointer-events: none
+}
+
+.bloom-stage.done .bloom-close {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s
+}
+
+.bloom-stage.done {
+    cursor: pointer
+}
+
+.bloom-burst {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 0;
+    height: 0;
+    z-index: 3;
+    pointer-events: none
+}
+
+@media (max-height: 700px) {
+    .bloom-hush {
+        display: none
+    }
+
+    .bloom-title {
+        margin-top: 8px;
+        font-size: 34px
+    }
+
+    .bloom-note {
+        font-size: 20px
+    }
+
+    .bloom-close {
+        margin-top: 10px
+    }
+}
+
+@media (max-height: 540px) {
+    .bloom-kicker {
+        display: none
+    }
+}
 
 /* the moment it happens while she's somewhere else on the page */
-.bloom-toast{position:fixed;z-index:165;left:50%;top:max(16px,env(safe-area-inset-top,0px));width:max-content;max-width:calc(100vw - 28px);padding:8px 16px 10px;border:0;border-radius:4px;
-    background:#fbf6ec;color:var(--cherry);font-size:clamp(16px,4.4vw,22px);line-height:1.2;cursor:pointer;box-shadow:0 14px 30px -12px rgba(40,25,15,.55);
-    transform:translate(-50%,-140%) rotate(-1.5deg);transition:transform .7s cubic-bezier(.2,.9,.25,1.2)}
-.bloom-toast.on{transform:translate(-50%,0) rotate(-1.5deg)}
-.bloom-toast span{display:inline-block;animation:gBob 1.2s ease-in-out infinite}
-@keyframes gBob{50%{transform:translateY(4px)}}
+.bloom-toast {
+    position: fixed;
+    z-index: 165;
+    left: 50%;
+    top: max(16px, env(safe-area-inset-top, 0px));
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    padding: 8px 16px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: #fbf6ec;
+    color: var(--cherry);
+    font-size: clamp(16px, 4.4vw, 22px);
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 14px 30px -12px rgba(40, 25, 15, .55);
+    transform: translate(-50%, -140%) rotate(-1.5deg);
+    transition: transform .7s cubic-bezier(.2, .9, .25, 1.2)
+}
+
+.bloom-toast.on {
+    transform: translate(-50%, 0) rotate(-1.5deg)
+}
+
+.bloom-toast span {
+    display: inline-block;
+    animation: gBob 1.2s ease-in-out infinite
+}
+
+@keyframes gBob {
+    50% {
+        transform: translateY(4px)
+    }
+}
+
+/* ---------- the window follows the real seasons and weather (js/weather.js) ---------- */
+.garden-weather {
+    margin: 6px 0 0;
+    color: var(--soft);
+    opacity: .85;
+    line-height: 1.5
+}
+
+#gWeather * {
+    animation-play-state: paused
+}
+
+.garden.live #gWeather * {
+    animation-play-state: running
+}
+
+#gWeather .w-cloud {
+    animation: wDrift 26s ease-in-out var(--cd, 0s) infinite alternate
+}
+
+#gWeather .w-cloud.slow {
+    animation-duration: 38s
+}
+
+#gWeather .w-wisp, #gWeather .w-fog {
+    animation: wDrift 16s ease-in-out var(--cd, 0s) infinite alternate
+}
+
+@keyframes wDrift {
+    from {
+        translate: -14px 0
+    }
+    to {
+        translate: 14px 0
+    }
+}
+
+#gWeather .w-rain line {
+    stroke: #eef5fa;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    opacity: .7;
+    animation: wRain .75s linear var(--d, 0s) infinite
+}
+
+#gWeather .w-rain.soft line {
+    opacity: .5;
+    animation-duration: 1.3s
+}
+
+@keyframes wRain {
+    from {
+        translate: 0 -20px
+    }
+    to {
+        translate: -56px 270px
+    }
+}
+
+#gWeather .w-drop {
+    animation: wDrop var(--t, 10s) linear var(--d, 0s) infinite
+}
+
+@keyframes wDrop {
+    0% {
+        translate: 0 0;
+        opacity: 0
+    }
+    8% {
+        opacity: 1
+    }
+    70% {
+        opacity: 1
+    }
+    100% {
+        translate: 0 70px;
+        opacity: 0
+    }
+}
+
+#gWeather .w-snow {
+    transform: translate(var(--x), 0);
+    animation: wSnow var(--t, 9s) linear var(--d, 0s) infinite
+}
+
+@keyframes wSnow {
+    from {
+        transform: translate(var(--x), 10px)
+    }
+    50% {
+        transform: translate(calc(var(--x) + 9px), 140px)
+    }
+    to {
+        transform: translate(calc(var(--x) - 5px), 270px)
+    }
+}
+
+#gWeather .w-petal {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wPetal var(--t, 11s) linear var(--d, 0s) infinite
+}
+
+@keyframes wPetal {
+    from {
+        transform: translate(var(--x), 20px) rotate(0)
+    }
+    50% {
+        transform: translate(calc(var(--x) + 22px), 140px) rotate(200deg)
+    }
+    to {
+        transform: translate(calc(var(--x) - 8px), 265px) rotate(400deg)
+    }
+}
+
+#gWeather .w-kite {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wKite 4.5s ease-in-out infinite alternate
+}
+
+@keyframes wKite {
+    from {
+        translate: 0 0;
+        rotate: -4deg
+    }
+    to {
+        translate: 6px -5px;
+        rotate: 5deg
+    }
+}
+
+#gWeather .w-flash {
+    opacity: 0;
+    animation: wFlash 7s linear infinite
+}
+
+@keyframes wFlash {
+    0%, 90%, 94%, 100% {
+        opacity: 0
+    }
+    91% {
+        opacity: .55
+    }
+    92% {
+        opacity: .05
+    }
+    93% {
+        opacity: .35
+    }
+}
+
+html.night #gWeather .w-hills, html.night #gWeather .w-peaks {
+    filter: brightness(.42) saturate(.6)
+}
+
+html.night #gWeather .w-cloud, html.night #gWeather .w-veil {
+    filter: brightness(.5)
+}
+
+html.night #gWeather .w-haze {
+    opacity: .18
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #gWeather * {
+        animation: none !important
+    }
+}

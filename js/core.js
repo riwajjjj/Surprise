@@ -45,7 +45,7 @@ const TEST = (() => {
 if (TEST.has("reset")) {
     try {
         ["opened", "openedLetters", "someday", "somedayDone", "torn", "tornReasons", "deckMin", "bgMuted", "nightNote",
-            "bloomSeen", "hiddenHearts", "songRequests"].forEach(k => localStorage.removeItem(k));
+            "bloomSeen", "hiddenHearts", "songRequests", "jarRead", "gardenWeather"].forEach(k => localStorage.removeItem(k));
         Object.keys(localStorage).filter(k => k.startsWith("lyrOff")).forEach(k => localStorage.removeItem(k));   // the lyric timing nudges
     } catch (e) {
     }
@@ -280,7 +280,7 @@ document.documentElement.classList.add("locked");
 let rollCounter = () => {
 }, startLife = () => {
 }, showNightNote = () => {
-}, loveTap = null;
+}, loveTap = null, hurryDevelop = null;
 const unlockScroll = () => {
     toTop();
     document.documentElement.classList.remove("locked");

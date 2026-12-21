@@ -87,6 +87,11 @@ window.CONFIG = {
         "one month of us ♡",
         "two months ago, at 12:55 am, u said yes. i've loved u a little more every minute since ♡",
     ],
+    // the garden window shows the real Kathmandu season and the weather outside right now (rain on the glass, fog, the Himalaya on clear autumn
+    // and winter days, spring blossom, a Dashain kite in October). Live from open-meteo.com, no key needed. false = always a plain sunny window.
+    gardenWeather: {place: "Kathmandu", lat: 27.72, lon: 85.32},
+    developPhotos: true,                 // photos develop like real instant photos when she scrolls to them (tap one to shake it along). false = off
+    developSeconds: 7,                   // how long one takes to develop
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
     // HIDDEN HEARTS: 7 little hearts hidden around the book. When she's found them all, this secret letter unlocks.
@@ -272,6 +277,29 @@ window.CONFIG = {
             body: "If you need a reason to smile today, here’s one:\nYou make me really, really happy just by being in my life.\nI don’t think you realise how much of my day is better because of you. Sometimes I’ll be in the middle of something completely normal and I’ll think of you, and I just start smiling like an idiot.\nSo if today’s been hard, remember that somewhere out there, you’re the best part of someone’s day. You’re the best part of mine."
         },
     ],
+
+    // A JAR OF US: a jar of folded paper stars after the letters. She taps it and one unfolds. null = off.
+    // A plain line is a note. { text: "...", kind: "joke" } gets an "inside joke" stamp, { text: "...", kind: "coupon" } becomes a coupon she can cash in.
+    // ↓ swap these for your real ones: the inside jokes only work if they're yours
+    jar: {
+        label: "take one ♡",             // on the jar's label
+        notes: [
+            "if u ever feel like too much, u're not. u're the exact right amount for me ♡",
+            "risking our friendship was the scariest thing i've ever done. it was also the best.",
+            "on ur worst day i'd still pick u. especially on ur worst day.",
+            "i'm proud of u. not for anything in particular. just for being u, every single day.",
+            "when u go quiet and lean on me, that's my favourite kind of conversation.",
+            "if this jar ever runs empty, tell me. i'll fill it again. and again.",
+            {text: "the multiple-choice question. best exam i ever set. 100% pass rate ♡", kind: "joke"},
+            {text: "\"just friends\" — us, for a whole year, lying to everyone. mostly ourselves.", kind: "joke"},
+            {text: "the face u make when we run out of things to say? still my favourite face.", kind: "joke"},
+            {text: "kulekhani. that's the whole note. u know ♡", kind: "joke"},
+            {text: "love story is track one for a reason. no, i'm not telling u the reason.", kind: "joke"},
+            {text: "one hug, any time, no questions asked", kind: "coupon"},
+            {text: "one trip to our comfort place, my treat", kind: "coupon"},
+            {text: "winning the next argument automatically. use it wisely", kind: "coupon"}
+        ]
+    },
 
     someday: [
         "a long ride together, just the two of us",

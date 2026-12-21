@@ -40,8 +40,9 @@
     <link href="css/lyrics.css" rel="stylesheet">
     <link href="css/film.css" rel="stylesheet">
     <link href="css/reasons.css" rel="stylesheet">
-    <link href="css/garden.css?v=bloom4" rel="stylesheet">
+    <link href="css/garden.css?v=bloom5" rel="stylesheet">
     <link href="css/letters.css" rel="stylesheet">
+    <link href="css/jar.css" rel="stylesheet">
     <link href="css/someday.css" rel="stylesheet">
     <link href="css/final.css" rel="stylesheet">
     <link href="css/ending.css" rel="stylesheet">
@@ -269,6 +270,55 @@
             <span class="hand note">only open the one that's true today</span>
         </div>
         <div class="envelopes" id="envelopes"></div>
+    </section>
+
+    <!-- ============ A JAR OF US: folded paper stars, she takes one out whenever she needs it (config.js → jar) ============ -->
+    <section class="band jar-band" id="jar">
+        <div class="sec-title">
+            <span class="label-tape">a jar of us</span>
+            <span class="hand note">take one whenever you need it ♡</span>
+        </div>
+        <div class="jar-wrap">
+            <div class="jar-side">
+                <button class="jar" id="jarBtn" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 240 300">
+                        <defs>
+                            <clipPath id="jarIn">
+                                <path d="M62 92C51 96 46 106 46 118V254c0 18 12 28 32 28h84c20 0 32-10 32-28V118c0-12-5-22-16-26Z"/>
+                            </clipPath>
+                        </defs>
+                        <ellipse cx="120" cy="289" fill="rgba(60,35,70,.16)" rx="84" ry="8"/>
+                        <path d="M62 92C51 96 46 106 46 118V254c0 18 12 28 32 28h84c20 0 32-10 32-28V118c0-12-5-22-16-26Z"
+                              fill="rgba(236,246,249,.5)"/>
+                        <g clip-path="url(#jarIn)">
+                            <g class="jar-stars"></g>
+                        </g>
+                        <path d="M62 92C51 96 46 106 46 118V254c0 18 12 28 32 28h84c20 0 32-10 32-28V118c0-12-5-22-16-26Z"
+                              fill="none" stroke="#9db4bb" stroke-width="2.2"/>
+                        <path d="M74 64h92v16c0 6 5 9 12 12H62c7-3 12-6 12-12Z" fill="rgba(236,246,249,.6)"
+                              stroke="#9db4bb" stroke-width="2.2"/>
+                        <path d="M58 124v112" opacity=".55" stroke="#fff" stroke-linecap="round" stroke-width="7"/>
+                        <path d="M72 108v14M182 140v60" opacity=".4" stroke="#fff" stroke-linecap="round"
+                              stroke-width="4"/>
+                        <path d="M68 68C66 50 86 40 120 40s54 10 52 28l7 13c-6-5-10 2-15-2s-10 3-15-1-10 3-15-1-10 3-15-1-10 3-15-1-10 3-15-1-10 3-15-1c-4 1-6 0-8-2Z"
+                              fill="#d9b98f" stroke="#b9966a" stroke-width="1.2"/>
+                        <path d="M76 52c14-6 30-8 44-8s30 2 44 8" fill="none" opacity=".7" stroke="#c8a67a"
+                              stroke-width="1.4"/>
+                        <path d="M66 70c36 7 72 7 108 0" fill="none" stroke="#8a6a4a" stroke-width="2.4"/>
+                        <g fill="none" stroke="#8a1c2e" stroke-linecap="round" stroke-width="2.4">
+                            <path d="M120 72c-10-12-24-10-20 0 3 6 12 4 20 0M120 72c10-12 24-10 20 0-3 6-12 4-20 0M120 72l-8 16M120 72l9 15"/>
+                        </g>
+                        <g class="jar-label" transform="rotate(-3 120 196)">
+                            <rect fill="#fbf6ea" height="44" rx="6" stroke="#d8c4a4" stroke-width="1.4" width="108" x="66"
+                                  y="174"/>
+                            <text text-anchor="middle" x="120" y="203"></text>
+                        </g>
+                    </svg>
+                </button>
+                <p class="hand" id="jarHint">tap the jar ♡</p>
+            </div>
+            <div aria-live="polite" class="jar-slip" hidden id="jarSlip"></div>
+        </div>
     </section>
 
     <!-- ============ OUR JUKEBOX: a little TV that plays any song right here, and an envelope to ask for songs in the mixtape (config.js → jukebox) ============ -->
@@ -543,9 +593,11 @@
 <script src="js/lightbox.js"></script>
 <script src="js/reasons.js"></script>
 <script src="js/letters.js"></script>
+<script src="js/jar.js"></script>
 <script src="js/someday.js"></script>
 <script src="js/final.js"></script>
-<script src="js/garden.js?v=bloom4"></script>
+<script src="js/garden.js?v=bloom5"></script>
+<script src="js/weather.js"></script>
 <script src="js/night.js"></script>
 <script src="js/hearts.js"></script>
 <script src="js/doodles.js"></script>

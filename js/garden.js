@@ -5,18 +5,36 @@
     (function garden() {
         const sec = $("#garden"), svg = $("#gardenSvg"), card = $("#gardenCard");
         const m = String(C.since || "").match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);
-        if (!sec || C.garden === false || !m) { if (sec) sec.hidden = true; return; }
+        if (!sec || C.garden === false || !m) {
+            if (sec) sec.hidden = true;
+            return;
+        }
         const startDay = dayNum(+m[3], +m[2] - 1, +m[1]);
         const MAXT = 7, SD = +m[1], SM = +m[2] - 1, SY = +m[3];
         // tulip k is planted on month-anniversary k and blooms on the next one (the 7th of every month)
-        const monthStart = k => { const f = new Date(Date.UTC(SY, SM + k, 1)), y = f.getUTCFullYear(), mo = f.getUTCMonth();
-            return dayNum(y, mo, Math.min(SD, new Date(Date.UTC(y, mo + 1, 0)).getUTCDate())); };
-        const planted = T => { let n = 1; while (monthStart(n) <= T) n++; return n; };          // how many tulips are in the pot
+        const monthStart = k => {
+            const f = new Date(Date.UTC(SY, SM + k, 1)), y = f.getUTCFullYear(), mo = f.getUTCMonth();
+            return dayNum(y, mo, Math.min(SD, new Date(Date.UTC(y, mo + 1, 0)).getUTCDate()));
+        };
+        const planted = T => {
+            let n = 1;
+            while (monthStart(n) <= T) n++;
+            return n;
+        };          // how many tulips are in the pot
         // a tulip grows all month but stays a closed bud (.74); it only opens (to 1) at the moment it blooms
-        const grow = (i, T) => { const g = clamp((T - monthStart(i)) / (monthStart(i + 1) - monthStart(i))); return g >= 1 ? 1 : .74 * g; };
-        const ddmm = k => { const f = new Date(monthStart(k) * 864e5); return `${pad(f.getUTCDate())}.${pad(f.getUTCMonth() + 1)}`; };
+        const grow = (i, T) => {
+            const g = clamp((T - monthStart(i)) / (monthStart(i + 1) - monthStart(i)));
+            return g >= 1 ? 1 : .74 * g;
+        };
+        const ddmm = k => {
+            const f = new Date(monthStart(k) * 864e5);
+            return `${pad(f.getUTCDate())}.${pad(f.getUTCMonth() + 1)}`;
+        };
         const clamp = t => t < 0 ? 0 : t > 1 ? 1 : t;
-        const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+        const ease = t => {
+            t = clamp(t);
+            return t * t * (3 - 2 * t);
+        };
         // time runs from the exact minute you got together (since + sinceTime), so every tulip opens at that minute, e.g. 00:55 on the 7th
         const [hh, mm] = String(C.sinceTime || "").split(":").map(Number);
         const startMs = instantOf(SY, SM, SD, hh || 0, mm || 0);
@@ -25,7 +43,10 @@
         // test mode: ?bloomin=20 pretends the next tulip opens in 20 seconds, so you can watch the whole reveal. ?bloom replays the last one.
         const bloomIn = TEST.has("bloomin") ? parseFloat(TEST.get("bloomin")) : NaN;
         let shift = 0;
-        if (!isNaN(bloomIn)) { const r = realT(); shift = monthStart(planted(r)) - bloomIn / 86400 - r; }
+        if (!isNaN(bloomIn)) {
+            const r = realT();
+            shift = monthStart(planted(r)) - bloomIn / 86400 - r;
+        }
         const testing = !isNaN(testDays) || !isNaN(bloomIn) || TEST.has("bloom");
         const nowT = () => !isNaN(testDays) ? startDay + testDays : realT() + shift;
         const days = () => nowT() - startDay;
@@ -67,6 +88,7 @@
               </g>
               <ellipse cx="0" cy="1" rx="5.5" ry="3.2" fill="#3f7a58"/>`;
         }
+
         // a leaf with a fold down the middle (dark half + light half), base at 0,0
         const LEAF = `<path d="M0 0C-16-18-24-50-18-78C-15-90-10-98-4-104C-7-80-6-48 2-2Z" fill="#3a7353"/>
               <path d="M2-2C-6-48-7-80-4-104C3-86 8-60 7-36C6-20 5-9 2-2Z" fill="#6aa883"/>
@@ -111,6 +133,8 @@
             <g fill="#fff" opacity=".8"><ellipse cx="88" cy="58" rx="20" ry="7"/><ellipse cx="102" cy="52" rx="13" ry="8"/><ellipse cx="190" cy="104" rx="16" ry="5"/><ellipse cx="200" cy="100" rx="10" ry="6"/></g></g>
           <g class="g-night"><circle cx="222" cy="60" r="14" fill="#f6efd2"/><circle cx="228" cy="55" r="12" fill="#232a5a"/>
             <g fill="#fff6dc"><circle cx="70" cy="44" r="1.3"/><circle cx="120" cy="80" r="1"/><circle cx="96" cy="120" r="1.4"/><circle cx="182" cy="40" r="1"/><circle cx="244" cy="118" r="1.2"/><circle cx="60" cy="160" r="1"/><circle cx="238" cy="190" r="1"/></g></g>
+          <clipPath id="gWin"><rect x="38" y="18" width="224" height="244" rx="3"/></clipPath>
+          <g id="gWeather" clip-path="url(#gWin)"></g>
           <path d="M150 18v244M38 138h224" stroke="#fbf8f2" stroke-width="6"/>
           <rect x="38" y="18" width="224" height="244" rx="3" fill="none" stroke="#fbf8f2" stroke-width="9"/>
           <path d="M43 24h214" stroke="#d9cdb8" stroke-width="2" opacity=".6"/>
@@ -127,13 +151,28 @@
           <path d="M114 222l3 36" stroke="#f0b394" stroke-width="2" stroke-linecap="round" opacity=".45"/>
           <rect x="10" y="262" width="280" height="12" rx="2" fill="url(#gWood)"/><rect x="10" y="272" width="280" height="12" fill="#8f6743"/>
           <path d="M14 266h272" stroke="#d8b386" stroke-width="1.2" opacity=".7"/>`;
-        const layer = svg.querySelector("#gTulips"), glowL = svg.querySelector("#gGlow"), sparkL = svg.querySelector("#gSpark");
+        const layer = svg.querySelector("#gTulips"), glowL = svg.querySelector("#gGlow"),
+            sparkL = svg.querySelector("#gSpark");
 
         /* ---------- the bloom: state ---------- */
         const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
         const noteFor = k => (C.bloomNotes && C.bloomNotes[k - 1]) || `${WORDS[k] || k} month${k === 1 ? "" : "s"} of us ♡`;
-        const store = { get: () => { try { return +localStorage.getItem("bloomSeen") || 0; } catch (e) { return 0; } },
-            set: k => { if (testing) return; try { localStorage.setItem("bloomSeen", k); } catch (e) {} } };
+        const store = {
+            get: () => {
+                try {
+                    return +localStorage.getItem("bloomSeen") || 0;
+                } catch (e) {
+                    return 0;
+                }
+            },
+            set: k => {
+                if (testing) return;
+                try {
+                    localStorage.setItem("bloomSeen", k);
+                } catch (e) {
+                }
+            }
+        };
         let hold = -1;          // index of a tulip waiting for its reveal: drawn as a closed bud
         let ov = null;          // during the reveal: { i: s } overrides, and a wobble
         let wobI = -1, wobA = 0;
@@ -145,8 +184,12 @@
             const [x, lean, , tall] = SLOTS[i], r = 118 * tall + 26, a = lean * Math.PI / 180;
             return [x + r * Math.sin(a), 210 - r * Math.cos(a)];
         }
+
         function glow() {
-            if (!fx) { glowL.innerHTML = ""; return; }
+            if (!fx) {
+                glowL.innerHTML = "";
+                return;
+            }
             const [hx, hy] = headAt(fx.i);
             let g = `<g transform="translate(${f(hx)} ${f(hy)})">`;
             if (fx.rays > 0) {
@@ -156,12 +199,18 @@
             }
             glowL.innerHTML = g + `<circle r="${f(fx.r)}" fill="url(#gHalo)" opacity="${f(fx.a)}"/></g>`;
         }
+
         // little twinkling stars around a fresh bloom
         function sparkles(i) {
-            if (i < 0) { sparkL.innerHTML = ""; return; }
-            const [hx, hy] = headAt(i), P = [[-34, -18], [30, -30], [40, 8], [-42, 14], [-12, -46], [16, 30], [-26, 38], [48, -12]];
+            if (i < 0) {
+                sparkL.innerHTML = "";
+                return;
+            }
+            const [hx, hy] = headAt(i),
+                P = [[-34, -18], [30, -30], [40, 8], [-42, 14], [-12, -46], [16, 30], [-26, 38], [48, -12]];
             sparkL.innerHTML = P.map(([dx, dy], k) => `<path class="g-tw" style="--d:${(k * .37).toFixed(2)}s" transform="translate(${f(hx + dx)} ${f(hy + dy)}) scale(${(.6 + (k % 3) * .25).toFixed(2)})" d="M0-6L1.3-1.3 6 0 1.3 1.3 0 6-1.3 1.3-6 0-1.3-1.3Z" fill="#fff6d6"/>`).join("");
         }
+
         // the tulip that opened in the last 24 hours (index), or -1
         function freshBloom(T) {
             const n = planted(T), k = n - 1;
@@ -180,21 +229,31 @@
             layer.innerHTML = t;
             if (!ov) {                                                    // on the day itself: a soft glow and twinkles stay around the new bloom
                 const fb = hold < 0 && p >= 1 ? freshBloom(T) : -1;
-                fx = fb >= 0 && !reduceMotion ? { i: fb, r: 46, a: .5, rays: 0, rot: 0 } : null;
-                glow(); sparkles(fb);
+                fx = fb >= 0 && !reduceMotion ? {i: fb, r: 46, a: .5, rays: 0, rot: 0} : null;
+                glow();
+                sparkles(fb);
             }
         }
-        const left = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60;
-            return h ? `${h}h ${pad(m)}m ${pad(sc)}s` : m ? `${m}m ${pad(sc)}s` : `${sc}s`; };
+
+        const left = ms => {
+            const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60,
+                sc = t % 60;
+            return h ? `${h}h ${pad(m)}m ${pad(sc)}s` : m ? `${m}m ${pad(sc)}s` : `${sc}s`;
+        };
+
         function countdown() {
             const T = nowT(), n = planted(T), ms = (monthStart(n) - T) * 864e5;
             if (n > MAXT || ms > 864e5 || hold >= 0 || freshBloom(T) >= 0) return false;
             $("#gardenSub").textContent = ms < 60000 ? `tulip no. ${n} is opening… ${left(ms)} ♡` : `tulip no. ${n} blooms in ${left(ms)} ♡`;
             return true;
         }
+
         function caption() {
             const d = days();
-            if (d < 0) { sec.hidden = true; return; }
+            if (d < 0) {
+                sec.hidden = true;
+                return;
+            }
             const T = startDay + d, n = planted(T), s = grow(n - 1, T), fb = freshBloom(T);
             const stage = s < .26 ? "just a little sprout" : s < .45 ? "a tiny green bud" : s < .66 ? "a bud getting its colour" : "almost blooming";
             if (hold >= 0) {
@@ -223,30 +282,51 @@
         /* ---------- the reveal: the whole screen goes dark, the bud trembles, opens in a burst of light and petals ---------- */
         function chime() {
             try {
-                const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-                const a = new A(); if (a.state === "suspended" && a.resume) a.resume();
+                const A = window.AudioContext || window.webkitAudioContext;
+                if (!A) return;
+                const a = new A();
+                if (a.state === "suspended" && a.resume) a.resume();
                 [1318.5, 1568, 1975.5, 2637, 3136].forEach((hz, k) => {
                     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + .05 + k * .13;
-                    o.type = "sine"; o.frequency.value = hz;
-                    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
-                    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 2.5);
+                    o.type = "sine";
+                    o.frequency.value = hz;
+                    g.gain.setValueAtTime(0, t);
+                    g.gain.linearRampToValueAtTime(.06, t + .015);
+                    g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
+                    o.connect(g);
+                    g.connect(a.destination);
+                    o.start(t);
+                    o.stop(t + 2.5);
                 });
                 setTimeout(() => a.close && a.close(), 4000);
-            } catch (e) {}
+            } catch (e) {
+            }
         }
+
         let running = false, cueTimer = 0;
+
         function reveal() {
             if (hold < 0 || running) return;
             const bi = hold, k = bi + 1, pi = SLOTS[bi][2];
             running = true;
-            clearTimeout(cueTimer); card.classList.remove("ready");
-            const T = nowT(), n = planted(T), seed = k < Math.min(n, MAXT) ? k : -1, seedS = seed >= 0 ? grow(seed, T) : 0;
-            if (reduceMotion) { hold = -1; running = false; draw(1); caption(); return; }
+            clearTimeout(cueTimer);
+            card.classList.remove("ready");
+            const T = nowT(), n = planted(T), seed = k < Math.min(n, MAXT) ? k : -1,
+                seedS = seed >= 0 ? grow(seed, T) : 0;
+            if (reduceMotion) {
+                hold = -1;
+                running = false;
+                draw(1);
+                caption();
+                return;
+            }
 
             // the stage, with the real garden card lifted into it
             const st = document.createElement("div");
-            st.className = "bloom-stage"; st.setAttribute("role", "dialog"); st.setAttribute("aria-label", `tulip no. ${k} is blooming`);
-            st.innerHTML = `<div class="bloom-sky" aria-hidden="true">${Array.from({ length: 34 }, () => `<i style="left:${between(2, 98).toFixed(1)}%;top:${between(2, 96).toFixed(1)}%;--d:${between(0, 4).toFixed(2)}s;--z:${between(1, 3).toFixed(1)}px"></i>`).join("")}</div>
+            st.className = "bloom-stage";
+            st.setAttribute("role", "dialog");
+            st.setAttribute("aria-label", `tulip no. ${k} is blooming`);
+            st.innerHTML = `<div class="bloom-sky" aria-hidden="true">${Array.from({length: 34}, () => `<i style="left:${between(2, 98).toFixed(1)}%;top:${between(2, 96).toFixed(1)}%;--d:${between(0, 4).toFixed(2)}s;--z:${between(1, 3).toFixed(1)}px"></i>`).join("")}</div>
                 <p class="type bloom-kicker">${ddmm(k)}${C.sinceTime ? ` · ${esc(C.sinceTime)}` : ""}</p>
                 <p class="hand bloom-hush">shh… look</p>
                 <div class="bloom-slot"></div>
@@ -264,50 +344,83 @@
             document.documentElement.classList.add("bloom-open");
             requestAnimationFrame(() => st.classList.add("on"));
 
-            hold = -1; ov = { [bi]: .74 }; if (seed >= 0) ov[seed] = -1;
-            fx = { i: bi, r: 8, a: 0, rays: 0, rot: 0 }; sparkles(-1); draw(1); glow();
-            const sm = u => { u = clamp(u); return u * u * (3 - 2 * u); };
+            hold = -1;
+            ov = {[bi]: .74};
+            if (seed >= 0) ov[seed] = -1;
+            fx = {i: bi, r: 8, a: 0, rays: 0, rot: 0};
+            sparkles(-1);
+            draw(1);
+            glow();
+            const sm = u => {
+                u = clamp(u);
+                return u * u * (3 - 2 * u);
+            };
             let t0 = 0, burst = false, closable = false, alive = true;
+
             function frame(now) {
                 if (!alive) return;
                 if (!t0) t0 = now;
                 const t = (now - t0) / 1000;
                 // 1. the bud trembles
                 const env = clamp((t - 1) / .5) * (1 - clamp((t - 2.6) / .5));
-                wobI = bi; wobA = Math.sin(t * 23) * 3.2 * env + Math.sin(t * 9) * 1.2 * env;
+                wobI = bi;
+                wobA = Math.sin(t * 23) * 3.2 * env + Math.sin(t * 9) * 1.2 * env;
                 // 2. it opens, slowly, with light gathering behind it
                 const u = sm((t - 2.8) / 4.2);
                 ov[bi] = .74 + .26 * u;
                 const pulse = burst ? Math.sin(t * 2.2) * 4 : 0;
-                fx.r = 8 + 64 * sm((t - 1.2) / 5.6) + pulse; fx.a = .15 + .8 * sm((t - 1.2) / 5) - (burst ? .25 * sm((t - 7) / 2) : 0);
-                fx.rays = .7 * sm((t - 3.4) / 3) - (burst ? .35 * sm((t - 7.5) / 2) : 0); fx.rot = t * 7;
+                fx.r = 8 + 64 * sm((t - 1.2) / 5.6) + pulse;
+                fx.a = .15 + .8 * sm((t - 1.2) / 5) - (burst ? .25 * sm((t - 7) / 2) : 0);
+                fx.rays = .7 * sm((t - 3.4) / 3) - (burst ? .35 * sm((t - 7.5) / 2) : 0);
+                fx.rot = t * 7;
                 // 3. full bloom: a burst of petals and hearts, and a little chime
                 if (!burst && t >= 7) {
-                    burst = true; store.set(k); st.classList.add("open"); sparkles(bi); chime();
+                    burst = true;
+                    store.set(k);
+                    st.classList.add("open");
+                    sparkles(bi);
+                    chime();
                     const P = PAL[pi];
-                    popHearts(st.querySelector(".bloom-burst"), 46, { x: 220, y: [60, 330], spin: 120, step: .018, size: [14, 30],
-                        petal: q => q % 3 !== 0, colors: [P[1], P[2], P[3], "#ebc3cb", "#e07a8f", P[2]] });
+                    popHearts(st.querySelector(".bloom-burst"), 46, {
+                        x: 220, y: [60, 330], spin: 120, step: .018, size: [14, 30],
+                        petal: q => q % 3 !== 0, colors: [P[1], P[2], P[3], "#ebc3cb", "#e07a8f", P[2]]
+                    });
                 }
                 // 4. and a new seed sprouts in the soil
                 if (seed >= 0) ov[seed] = t < 8.6 ? -1 : seedS * sm((t - 8.6) / 1.6);
-                if (!closable && t >= 9.6) { closable = true; st.classList.add("done"); }
-                draw(1); glow();
+                if (!closable && t >= 9.6) {
+                    closable = true;
+                    st.classList.add("done");
+                }
+                draw(1);
+                glow();
                 requestAnimationFrame(frame);
             }
+
             requestAnimationFrame(frame);
 
             function close() {
                 if (!closable || !alive) return;
                 st.classList.remove("on");
                 setTimeout(() => {
-                    alive = false; running = false; ov = null; wobI = -1; removeEventListener("keydown", onKey);
-                    ph.parentNode.insertBefore(card, ph); ph.remove(); st.remove();
+                    alive = false;
+                    running = false;
+                    ov = null;
+                    wobI = -1;
+                    removeEventListener("keydown", onKey);
+                    ph.parentNode.insertBefore(card, ph);
+                    ph.remove();
+                    st.remove();
                     document.documentElement.classList.remove("bloom-open");
-                    draw(1); caption();
+                    draw(1);
+                    caption();
                 }, 700);
             }
+
             st.addEventListener("click", close);
-            const onKey = e => { if (e.key === "Escape") close(); };
+            const onKey = e => {
+                if (e.key === "Escape") close();
+            };
             addEventListener("keydown", onKey);
         }
 
@@ -315,20 +428,29 @@
         function nudge() {
             if (document.querySelector(".bloom-toast") || document.documentElement.classList.contains("locked")) return;
             const b = document.createElement("button");
-            b.type = "button"; b.className = "bloom-toast hand";
+            b.type = "button";
+            b.className = "bloom-toast hand";
             b.innerHTML = `psst… something just bloomed in our garden <span aria-hidden="true">↓</span>`;
-            b.addEventListener("click", () => { b.remove(); sec.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
+            b.addEventListener("click", () => {
+                b.remove();
+                sec.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "center"});
+            });
             document.body.appendChild(b);
             requestAnimationFrame(() => b.classList.add("on"));
         }
+
         let visible = false;
+
         function cue() {   // the bud is ready: glow on the card, and the reveal starts by itself if she just stays and looks
             if (hold < 0 || running) return;
             card.classList.add("ready");
             clearTimeout(cueTimer);
             if (visible) cueTimer = setTimeout(reveal, 2200);
         }
-        card.addEventListener("click", () => { if (hold >= 0) reveal(); });
+
+        card.addEventListener("click", () => {
+            if (hold >= 0) reveal();
+        });
 
         // a tulip that opened while she was away (in the last week) and she hasn't watched yet, or ?bloom to replay
         {
@@ -337,32 +459,59 @@
         }
 
         let grown = reduceMotion || hold >= 0;
-        caption(); draw(grown ? 1 : 0);
-        setInterval(() => { if (!running) { caption(); if (grown) draw(1); } }, 600000);
+        caption();
+        draw(grown ? 1 : 0);
+        setInterval(() => {
+            if (!running) {
+                caption();
+                if (grown) draw(1);
+            }
+        }, 600000);
         // every second: the countdown, and the moment itself
         setInterval(() => {
             if (running) return;
             const n = planted(nowT());
             if (n !== lastN) {
-                const k = n - 1; lastN = n;
-                if (k >= 1 && k <= MAXT) { hold = k - 1; grown = true; caption(); draw(1); cue(); if (!visible) nudge(); }
-                else { caption(); draw(1); }
+                const k = n - 1;
+                lastN = n;
+                if (k >= 1 && k <= MAXT) {
+                    hold = k - 1;
+                    grown = true;
+                    caption();
+                    draw(1);
+                    cue();
+                    if (!visible) nudge();
+                } else {
+                    caption();
+                    draw(1);
+                }
             } else countdown();
         }, 1000);
-        if (!("IntersectionObserver" in window)) { grown = true; draw(1); return; }
+        if (!("IntersectionObserver" in window)) {
+            grown = true;
+            draw(1);
+            return;
+        }
         new IntersectionObserver(es => {
             const vis = es[0].isIntersecting;
             visible = vis;
             if (running) return;
             card.classList.toggle("live", vis);
-            if (vis) { const t = document.querySelector(".bloom-toast"); if (t) t.remove(); }
+            if (vis) {
+                const t = document.querySelector(".bloom-toast");
+                if (t) t.remove();
+            }
             if (vis && hold >= 0) cue(); else clearTimeout(cueTimer);
             if (vis && !grown) {
                 grown = true;
                 const t0 = performance.now(), dur = 2800;
-                const step = t => { const k = clamp((t - t0) / dur); draw(1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(step); };
+                const step = t => {
+                    const k = clamp((t - t0) / dur);
+                    draw(1 - Math.pow(1 - k, 3));
+                    if (k < 1) requestAnimationFrame(step);
+                };
                 requestAnimationFrame(step);
             }
-        }, { threshold: .55 }).observe(card);
+        }, {threshold: .55}).observe(card);
     })();
 })();
