@@ -15,6 +15,19 @@ html.locked #sunlight, html.night #sunlight {
     opacity: 0
 }
 
+/* the leaf patch in the top corner sways gently on its own small layer */
+#sunlight .sun-leaves {
+    position: absolute;
+    left: 30%;
+    top: 0;
+    width: 70%;
+    height: 55%;
+    background-size: 100% 100%;
+    transform-origin: 85% 0
+}
+
+/* js/book.js sways it */
+
 /* ---------- 2. gold foil ---------- */
 .foil-text {
     background: linear-gradient(105deg, #7c5519 0%, #a87a26 22%, #d7b057 38%, #f0d68c 47%, #f7e4a8 50%, #e6c470 54%, #b38530 70%, #7c5519 100%);

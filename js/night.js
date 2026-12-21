@@ -15,8 +15,9 @@
         sky.innerHTML = [0, 1, 2].map(g => `<div class="ng ng${g}">${Array.from({length: 12}, () =>
             `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--ts:${(1.5 + Math.random() * 2).toFixed(1)}px"></i>`).join("")}</div>`).join("");
         let on = null;
+        // ?sun=9 (testing the sunlight) counts as daytime, so night mode stays off
         const check = () => {
-            const h = wallOf(Date.now()).h, n = TEST.has("night") || h >= 20 || h < 5;
+            const h = wallOf(Date.now()).h, n = !TEST.has("sun") && (TEST.has("night") || h >= 20 || h < 5);
             if (n !== on) {
                 on = n;
                 document.documentElement.classList.toggle("night", n);

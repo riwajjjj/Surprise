@@ -43,7 +43,67 @@
                 y = 200 + Math.sin(t * 3.1) * 70 + t * 60 + (k % 2 ? 30 : -24);
             leaves += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(34 + (k % 3) * 9)}" ry="15" transform="rotate(${(k % 2 ? 35 : -40) + k * 4} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
         }
-        let url = "", key = "";
+        // the leaves get their own small layer in the top corner, so only that patch sways (cheap), not the whole page
+        const leafBox = document.createElement("div");
+        leafBox.className = "sun-leaves";
+        sun.appendChild(leafBox);
+        // the sway pauses while she scrolls (the leaves just hold still) and picks up again when she stops, so scrolling stays smooth
+        // (while she scrolls, the leaves freeze where they are and become part of the light again; then they carry on from the same spot)
+        let swayT = 0, sway = null, swayAt = 0;
+        const SWAY = [{transform: "rotate(-1.4deg) translate(-.6%,0)"}, {transform: "rotate(1.6deg) translate(.8%,.6%)"}];
+        const lit = () => !root.classList.contains("night") && !root.classList.contains("locked") && +sun.style.getPropertyValue("--sun-a") > 0 && !document.hidden;
+        const swayOn = () => {
+            if (reduceMotion || sway || !leafBox.animate || swayT || !lit()) return;
+            leafBox.style.transform = "";
+            sway = leafBox.animate(SWAY, {
+                duration: 6500,
+                iterations: Infinity,
+                direction: "alternate",
+                easing: "ease-in-out"
+            });
+            sway.currentTime = swayAt;
+        };
+        const swayOff = () => {
+            if (!sway) return;
+            swayAt = sway.currentTime || 0;
+            leafBox.style.transform = getComputedStyle(leafBox).transform;
+            sway.cancel();
+            sway = null;
+        };
+        addEventListener("scroll", () => {
+            if (!swayT) swayOff();
+            clearTimeout(swayT);
+            swayT = setTimeout(() => {
+                swayT = 0;
+                swayOn();
+            }, 350);
+        }, {passive: true});
+        document.addEventListener("visibilitychange", () => document.hidden ? swayOff() : swayOn());
+        setInterval(() => lit() ? swayOn() : swayOff(), 2000);           // starts once the book is open in daylight, stops at night
+        const LX = .3, LY = .55;                                           // the leaf patch: the right 70% and top 55% of the screen
+        let urls = {}, key = "";
+        const paint = (svg, W, H, el, crop) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const c = document.createElement("canvas"), cw = crop ? Math.round(W * (1 - LX)) : W,
+                        ch = crop ? Math.round(H * LY) : H;
+                    c.width = cw;
+                    c.height = ch;
+                    c.getContext("2d").drawImage(img, crop ? -Math.round(W * LX) : 0, 0, W, H);
+                    c.toBlob(b => {
+                        if (!b) return;
+                        const u = URL.createObjectURL(b), k = crop ? "l" : "f";
+                        el.style.backgroundImage = `url(${u})`;
+                        if (urls[k]) URL.revokeObjectURL(urls[k]);
+                        urls[k] = u;
+                    }, "image/png");
+                } catch (e) {
+                    el.style.backgroundImage = svgUrl(svg);
+                }
+            };
+            img.src = svgData(svg);
+        };
 
         function draw(day, up) {
             const W = Math.max(320, Math.round(innerWidth / 2)), H = Math.max(320, Math.round(innerHeight / 2));
@@ -52,35 +112,17 @@
             const k2 = `${W}x${H}|${skew}|${warm.toFixed(2)}`;
             if (k2 === key) return;
             key = k2;
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-                <defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
-                <filter id="c" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+            const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">`;
+            const tilt = `<g transform="translate(${shift} 0) translate(500 0) skewX(${skew}) translate(-500 0)">`;
+            const frame = `${head}<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
                 <radialGradient id="w" cx="${right ? .85 : .15}" cy=".2" r=".6"><stop offset="0" stop-color="rgb(255,${right ? 170 : 196},${right ? 90 : 120})" stop-opacity="${(.17 * warm).toFixed(3)}"/><stop offset="1" stop-color="rgb(255,190,110)" stop-opacity="0"/></radialGradient></defs>
-                <rect x="-100" y="-100" width="1200" height="1200" fill="url(#w)"/>
-                <g transform="translate(${shift} 0) translate(500 0) skewX(${skew}) translate(-500 0)">
+                <rect x="-100" y="-100" width="1200" height="1200" fill="url(#w)"/>${tilt}
                   <g filter="url(#b)"><path fill="rgb(70,45,20)" fill-opacity=".09" fill-rule="evenodd" d="M-400-200H1400V1200H-400Z M170 90H830V860H170Z"/>
-                    <rect x="485" y="90" width="30" height="770" fill="rgb(60,38,18)" fill-opacity=".17"/><rect x="170" y="452" width="660" height="30" fill="rgb(60,38,18)" fill-opacity=".17"/></g>
-                  <g filter="url(#c)" fill="rgb(55,40,20)" fill-opacity=".14"><path d="M1040 190C900 230 760 220 560 300" fill="none" stroke="rgb(55,40,20)" stroke-opacity=".15" stroke-width="10"/>${leaves}</g>
-                </g></svg>`;
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    const c = document.createElement("canvas");
-                    c.width = W;
-                    c.height = H;
-                    c.getContext("2d").drawImage(img, 0, 0, W, H);
-                    c.toBlob(b => {
-                        if (!b) return;
-                        const u = URL.createObjectURL(b);
-                        sun.style.backgroundImage = `url(${u})`;
-                        if (url) URL.revokeObjectURL(url);
-                        url = u;
-                    }, "image/png");
-                } catch (e) {
-                    sun.style.backgroundImage = svgUrl(svg);
-                }
-            };
-            img.src = svgData(svg);
+                    <rect x="485" y="90" width="30" height="770" fill="rgb(60,38,18)" fill-opacity=".17"/><rect x="170" y="452" width="660" height="30" fill="rgb(60,38,18)" fill-opacity=".17"/></g></g></svg>`;
+            const leaf = `${head}<defs><filter id="c" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter></defs>${tilt}
+                  <g filter="url(#c)" fill="rgb(55,40,20)" fill-opacity=".14"><path d="M1040 190C900 230 760 220 560 300" fill="none" stroke="rgb(55,40,20)" stroke-opacity=".15" stroke-width="10"/>${leaves}</g></g></svg>`;
+            paint(frame, W, H, sun, false);
+            paint(leaf, W, H, leafBox, true);
         }
 
         // where the sun is: low from the left in the morning, high at noon, low and golden from the right in the evening (Kathmandu time)
