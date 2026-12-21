@@ -2,7 +2,9 @@
 
 (() => {
     /* ---------- final letter ---------- */
-    const F = C.finalLetter;
+    // finalLetter: null hides the last letter (the sealed letter below still works)
+    if (!C.finalLetter) $("#final").hidden = true;
+    const F = C.finalLetter || {showScan: false, body: "", photo: null};
     // showScan: true  -> a scanned handwritten note (your photo in "scan", or your letter written out in ink)
     // showScan: false -> the lined letter paper
     const inked = t => esc(t).split(/(\s+)/).map(w => /^\s+$/.test(w) || !w ? w
@@ -44,25 +46,36 @@
         const btn = wrap.querySelector(".env"), cnt = wrap.querySelector(".sealed-count");
         let msgT;
         const left = () => at - Date.now();
+
         function paint() {
             const ms = left();
             wrap.classList.toggle("ready", ms <= 0);
-            if (ms <= 0) { cnt.textContent = "it's time. open it ♡"; return; }
+            if (ms <= 0) {
+                cnt.textContent = "it's time. open it ♡";
+                return;
+            }
             const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.floor(ms % 36e5 / 6e4);
             cnt.textContent = d > 0 ? `opens in ${d} day${d === 1 ? "" : "s"}, ${h} hour${h === 1 ? "" : "s"}` : `opens in ${h}h ${pad(mi)}m`;
         }
-        paint(); setInterval(paint, 30000);
+
+        paint();
+        setInterval(paint, 30000);
         btn.addEventListener("click", () => {
             if (left() > 0) {
-                clearTimeout(msgT); cnt.textContent = "not yet ♡ patience";
-                btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
-                msgT = setTimeout(paint, 2600); return;
+                clearTimeout(msgT);
+                cnt.textContent = "not yet ♡ patience";
+                btn.classList.remove("shake");
+                void btn.offsetWidth;
+                btn.classList.add("shake");
+                msgT = setTimeout(paint, 2600);
+                return;
             }
             openLetter(`for ${title} —`, S.body, `${C.from} ♡`, "#ebc3cb");
         });
     })();
 
     // line the ruled paper up under the handwriting
-    ruleAll(); onWidthChange(ruleAll);
+    ruleAll();
+    onWidthChange(ruleAll);
     if (document.fonts) document.fonts.ready.then(ruleAll);
 })();

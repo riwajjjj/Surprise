@@ -2,13 +2,27 @@
 
 (() => {
     /* ---------- someday list ---------- */
-    let done = {}; try { done = JSON.parse(localStorage.getItem("someday") || "{}"); } catch (e) {}
+    const done = savedByText("somedayDone", "someday", C.someday);   // { "a lego date": 1, … }
     const list = $("#list");
-    list.innerHTML = C.someday.map((t, i) => `<li class="${done[i] ? "done" : ""}" data-i="${i}" role="checkbox" aria-checked="${!!done[i]}" tabindex="0"><span class="box"></span><span class="t">${esc(t)}</span></li>`).join("");
+    list.innerHTML = C.someday.map((t, i) => `<li class="${done[t] ? "done" : ""}" data-i="${i}" role="checkbox" aria-checked="${!!done[t]}" tabindex="0"><span class="box"></span><span class="t">${esc(t)}</span></li>`).join("");
     list.querySelectorAll("li").forEach(li => {
-        const flip = () => { const i = li.dataset.i; done[i] = !done[i]; li.classList.toggle("done", done[i]); li.setAttribute("aria-checked", done[i]); try { localStorage.setItem("someday", JSON.stringify(done)); } catch (e) {} };
+        const t = C.someday[li.dataset.i];
+        const flip = () => {
+            if (done[t]) delete done[t]; else done[t] = 1;
+            li.classList.toggle("done", !!done[t]);
+            li.setAttribute("aria-checked", !!done[t]);
+            try {
+                localStorage.setItem("somedayDone", JSON.stringify(done));
+            } catch (e) {
+            }
+        };
         li.addEventListener("click", flip);
-        li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+        li.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                flip();
+            }
+        });
     });
 
     /* ---------- paper-clipped polaroid on the notebook ---------- */
