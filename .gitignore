@@ -1,2 +1,8 @@
 # IDE settings (WebStorm / IntelliJ)
 .idea/
+
+# full-size original photos (made by shrink_photos.py): kept on your computer, not uploaded
+photos_original/
+
+# the photo-shrinking helper: only for your computer, not part of the site
+shrink_photos.py
