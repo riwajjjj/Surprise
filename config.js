@@ -32,7 +32,7 @@
    Tip: every empty photo on the site says "config.js → ..." to show which line it is.
    ===================================================================== */
 window.CONFIG = {
-    password: "1309",                    // set to "" to remove the lock
+    password: "0710",                    // set to "" to remove the lock
     passwordHint: "💞 (day · month)",   // a 4-number password shows as a little combination lock
     wrongAnswers: ["nope ♡ try again", "think harder, i’ll wait", "hmm, do you not remember?? 😤"],   // shown one by one on wrong tries
     lastHint: "it’s the night you said yes (12:55 am) ♡",   // shown after all the wrong answers above
