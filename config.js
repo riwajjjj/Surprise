@@ -33,11 +33,11 @@
    ===================================================================== */
 window.CONFIG = {
     password: "1309",                    // set to "" to remove the lock
-    passwordHint: "kulekhani (day · month)",   // a 4-number password shows as a little combination lock
+    passwordHint: "💞 (day · month)",   // a 4-number password shows as a little combination lock
     wrongAnswers: ["nope ♡ try again", "think harder, i’ll wait", "hmm, do you not remember?? 😤"],   // shown one by one on wrong tries
-    lastHint: "it’s the night you said yes (00:55) ♡",   // shown after all the wrong answers above
+    lastHint: "it’s the night you said yes (12:55 am) ♡",   // shown after all the wrong answers above
     postmarkCity: "KATHMANDU",           // the postmark on the envelope
-    postmarkDate: "",                    // the date on the postmark, e.g. "14.11.2026" ("" = the day she opens it). Never use your 'since' date: it's the password!
+    postmarkDate: "12.11.2026",                    // the date on the postmark, e.g. "14.11.2026" ("" = the day she opens it). Never use your 'since' date: it's the password!
     title: "you & me",                   // the cut-out letters in the hero
     to: "My Love",                         // their name
     from: "Rii",
@@ -85,7 +85,7 @@ window.CONFIG = {
     // To watch it yourself before she does: open the site with ?bloomin=20 at the end of the address (it opens in 20 seconds).
     bloomNotes: [
         "one month of us ♡",
-        "two months ago, at 12:55, u said yes. i've loved u a little more every minute since ♡",
+        "two months ago, at 12:55 am, u said yes. i've loved u a little more every minute since ♡",
     ],
     doodles: true,                       // little hand-drawn doodles in the margins of every section, drawn in as she scrolls (false to hide)
     filmGrain: true,                     // a soft film grain over the whole book (false to hide)
