@@ -155,14 +155,19 @@
         const shiny = [...document.querySelectorAll(".foil-text,.foil-shine")], onScreen = new Set();
         const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))) : null;
         if (io) shiny.forEach(el => io.observe(el)); else shiny.forEach(el => onScreen.add(el));
-        let mouse = null, last = -1, t0 = performance.now(), lastT = 0;
+        let mouse = null, last = -1, t0 = performance.now(), lastT = 0, raf = 0;
         addEventListener("pointermove", e => {
             if (e.pointerType === "mouse") mouse = e.clientX / innerWidth;
         }, {passive: true});
 
+        const next = () => {                                               // only ever one loop, however often she comes back to the tab
+            cancelAnimationFrame(raf);
+            raf = document.hidden ? 0 : requestAnimationFrame(shine);
+        };
+
         function shine(now) {
             if (now - lastT < 33) {
-                if (!document.hidden) requestAnimationFrame(shine);
+                next();
                 return;
             }   // 30 times a second is plenty for a shine
             lastT = now;
@@ -176,15 +181,13 @@
                 const v = (x * 100).toFixed(1) + "%";
                 onScreen.forEach(el => el.style.setProperty("--foil", v));
             }
-            if (!document.hidden) requestAnimationFrame(shine);
+            next();
         }
 
         if (reduceMotion) shiny.forEach(el => el.style.setProperty("--foil", "50%"));
         else {
-            requestAnimationFrame(shine);
-            document.addEventListener("visibilitychange", () => {
-                if (!document.hidden) requestAnimationFrame(shine);
-            });
+            next();
+            document.addEventListener("visibilitychange", next);
         }
     }
 

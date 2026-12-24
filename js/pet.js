@@ -535,14 +535,38 @@
         /* ---------- it lives in the bottom-left corner once the book is open ---------- */
         // on a phone the music player fills the bottom, so it sits on top of the player instead
         const place = () => {
+            if (document.hidden) return;
             const deck = $("#deck");
             let b = 0;
             if (deck && !deck.hidden && deck.classList.contains("in")) {
                 const r = deck.getBoundingClientRect(), me = el.getBoundingClientRect();
-                if (r.width && r.left < me.right + 6 && r.top < innerHeight) b = Math.max(0, innerHeight - r.top - 6);
+                if (r.width && (innerWidth <= 640 || r.left < me.right + 6) && r.top < innerHeight) b = Math.max(0, innerHeight - r.top - 6);
             }
             el.style.setProperty("--pet-up", b + "px");
+            // on a phone it never sits on the "together for" counter: it hops to the right side, or ducks away if there's no room there
+            let x = 0, duck = false;
+            if (innerWidth <= 640) {
+                const w = el.offsetWidth, h = el.offsetHeight, left = el.offsetLeft, right = innerWidth - w - 28;
+                const top = innerHeight - b - 4 - h * .8, bottom = innerHeight - b;
+                const covers = l => [".odo", ".odo-next"].some(s => {
+                    const c = $(s);
+                    if (!c || !c.textContent) return false;
+                    const range = document.createRange();
+                    range.selectNodeContents(c);                       // the words themselves, not the empty space beside them
+                    const r = (s === ".odo" ? c : range).getBoundingClientRect();
+                    return r.width > 0 && r.right > l + 6 && r.left < l + w - 6 && r.bottom > top && r.top < bottom;
+                });
+                if (covers(left)) {
+                    if (covers(right)) duck = true; else x = right - left;
+                }
+            }
+            el.style.setProperty("--pet-x", x + "px");
+            cls("aside", x > 0);
+            cls("ducked", duck);
         };
+        el.addEventListener("transitionend", () => {
+            lookRect = null;                              // it moved: measure again before its eyes follow her
+        });
         addEventListener("resize", place);
         setInterval(place, 400);
         const arrive = () => {

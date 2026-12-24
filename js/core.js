@@ -45,8 +45,8 @@ const TEST = (() => {
 if (TEST.has("reset")) {
     try {
         ["opened", "openedLetters", "someday", "somedayDone", "torn", "tornReasons", "deckMin", "bgMuted", "nightNote",
-            "bloomSeen", "hiddenHearts", "songRequests", "jarRead", "gardenWeather"].forEach(k => localStorage.removeItem(k));
-        Object.keys(localStorage).filter(k => k.startsWith("lyrOff")).forEach(k => localStorage.removeItem(k));   // the lyric timing nudges
+            "bloomSeen", "hiddenHearts", "songRequests", "jarRead", "gardenWeather", "lastVisit", "liked"].forEach(k => localStorage.removeItem(k));
+        Object.keys(localStorage).filter(k => k.startsWith("lyr")).forEach(k => localStorage.removeItem(k));   // the saved lyrics and timing nudges
     } catch (e) {
     }
     try {

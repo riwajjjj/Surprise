@@ -10,7 +10,7 @@
             return;
         }
         const startDay = dayNum(+m[3], +m[2] - 1, +m[1]);
-        const MAXT = 7, SD = +m[1], SM = +m[2] - 1, SY = +m[3];
+        const POT = 7, SD = +m[1], SM = +m[2] - 1, SY = +m[3];
         // tulip k is planted on month-anniversary k and blooms on the next one (the 7th of every month)
         const monthStart = k => {
             const f = new Date(Date.UTC(SY, SM + k, 1)), y = f.getUTCFullYear(), mo = f.getUTCMonth();
@@ -20,7 +20,7 @@
             let n = 1;
             while (monthStart(n) <= T) n++;
             return n;
-        };          // how many tulips are in the pot
+        };          // how many tulips have been planted so far
         // a tulip grows all month but stays a closed bud (.74); it only opens (to 1) at the moment it blooms
         const grow = (i, T) => {
             const g = clamp((T - monthStart(i)) / (monthStart(i + 1) - monthStart(i)));
@@ -96,9 +96,9 @@
 
         function tulip(i, s, wob = 0) {
             if (s < 0) return "";                                       // not planted yet (during the reveal)
-            const [x, lean, pi, tall] = SLOTS[i], B = 210;
+            const [x, lean, pi, tall] = SLOTS[i % POT], B = 210;
             const H = (14 + 104 * ease(s / .55)) * tall, L = ease((s - .03) / .32);
-            let g = `<g class="sway" style="--sd:${(i * -1.3).toFixed(1)}s;transform-origin:${x}px ${B}px"><g transform="translate(${x} ${B}) rotate(${lean})">`;
+            let g = `<g class="sway" style="--sd:${(i % POT * -1.3).toFixed(1)}s;transform-origin:${x}px ${B}px"><g transform="translate(${x} ${B}) rotate(${lean})">`;
             if (L > 0) {   // leaves unfurl first
                 g += `<g transform="translate(-1 -4) rotate(-13) scale(${f((.45 + .55 * L) * .9)} ${f(L * .9)})">${LEAF}</g>`;
                 g += `<g transform="translate(1 -6) rotate(15) scale(${f(-(.45 + .55 * L) * .72)} ${f(L * .72)})">${LEAF}</g>`;
@@ -181,7 +181,7 @@
 
         // where a fully grown tulip's head sits, in the svg
         function headAt(i) {
-            const [x, lean, , tall] = SLOTS[i], r = 118 * tall + 26, a = lean * Math.PI / 180;
+            const [x, lean, , tall] = SLOTS[i % POT], r = 118 * tall + 26, a = lean * Math.PI / 180;
             return [x + r * Math.sin(a), 210 - r * Math.cos(a)];
         }
 
@@ -214,14 +214,22 @@
         // the tulip that opened in the last 24 hours (index), or -1
         function freshBloom(T) {
             const n = planted(T), k = n - 1;
-            return k >= 1 && k <= MAXT && T - monthStart(k) < 1 ? k - 1 : -1;
+            return k >= 1 && T - monthStart(k) < 1 ? k - 1 : -1;
+        }
+
+        // 7 tulips fill a pot, then the next one starts a new pot. The window shows the pot where something is happening:
+        // the tulip that's opening (or opened today), otherwise the one that's growing
+        let opening = -1;       // the tulip being revealed right now
+        function potNow(T) {
+            const fb = freshBloom(T);
+            return Math.floor((opening >= 0 ? opening : hold >= 0 ? hold : fb >= 0 ? fb : planted(T) - 1) / POT);
         }
 
         function draw(p) {
-            const T = nowT(), n = planted(T), shown = Math.min(n, MAXT);
+            const T = nowT(), n = planted(T), first = potNow(T) * POT;
             let t = "";
-            for (let i = 0; i < shown; i++) {                            // oldest first, so the newest one is in front
-                let s = n > MAXT ? 1 : grow(i, T);
+            for (let i = first; i < Math.min(n, first + POT); i++) {     // oldest first, so the newest one is in front
+                let s = grow(i, T);
                 if (i === hold) s = .74;                                  // a closed, coloured bud, waiting
                 if (ov && ov[i] != null) s = ov[i];
                 t += tulip(i, s < 0 ? -1 : s * p, i === wobI ? wobA : 0);
@@ -243,7 +251,7 @@
 
         function countdown() {
             const T = nowT(), n = planted(T), ms = (monthStart(n) - T) * 864e5;
-            if (n > MAXT || ms > 864e5 || hold >= 0 || freshBloom(T) >= 0) return false;
+            if (ms > 864e5 || hold >= 0 || freshBloom(T) >= 0) return false;
             $("#gardenSub").textContent = ms < 60000 ? `tulip no. ${n} is opening… ${left(ms)} ♡` : `tulip no. ${n} blooms in ${left(ms)} ♡`;
             return true;
         }
@@ -262,11 +270,8 @@
             } else if (fb >= 0) {
                 $("#gardenCap").textContent = `tulip no. ${fb + 1} bloomed today ♡`;
                 $("#gardenSub").textContent = noteFor(fb + 1);
-            } else if (n > MAXT) {
-                $("#gardenCap").textContent = `${n - 1} tulips, one for every month ♡`;
-                $("#gardenSub").textContent = `the pot's full now · next month: tulip no. ${n} (on ${ddmm(n)})`;
             } else {
-                $("#gardenCap").textContent = n === 1 ? "our first tulip" : `${n - 1} in bloom · one for every month`;
+                $("#gardenCap").textContent = n === 1 ? "our first tulip" : n > POT ? `${n - 1} tulips so far · pot no. ${potNow(T) + 1}` : `${n - 1} in bloom · one for every month`;
                 $("#gardenSub").textContent = n === 1 ? `${stage} · it blooms on ${ddmm(1)} ♡` : `tulip no. ${n} is ${stage} · it blooms on ${ddmm(n)} ♡`;
             }
             countdown();
@@ -307,11 +312,11 @@
 
         function reveal() {
             if (hold < 0 || running) return;
-            const bi = hold, k = bi + 1, pi = SLOTS[bi][2];
+            const bi = hold, k = bi + 1, pi = SLOTS[bi % POT][2];
             running = true;
             clearTimeout(cueTimer);
             card.classList.remove("ready");
-            const T = nowT(), n = planted(T), seed = k < Math.min(n, MAXT) ? k : -1,
+            const T = nowT(), n = planted(T), seed = k < n ? k : -1,
                 seedS = seed >= 0 ? grow(seed, T) : 0;
             if (reduceMotion) {
                 hold = -1;
@@ -332,7 +337,7 @@
                 <div class="bloom-slot"></div>
                 <h3 class="hand bloom-title">tulip no. ${k}</h3>
                 <p class="hand bloom-note">${esc(noteFor(k))}</p>
-                <p class="type small bloom-seed">${seed >= 0 ? `and a new seed goes in: tulip no. ${k + 1}, blooms ${ddmm(k + 1)}` : ""}</p>
+                <p class="type small bloom-seed">${seed >= 0 ? `and a new seed goes in${k % POT ? "" : " a new pot"}: tulip no. ${k + 1}, blooms ${ddmm(k + 1)}` : ""}</p>
                 <button type="button" class="hand bloom-close">keep it ♡</button>
                 <div class="bloom-burst"></div>`;
             const ph = document.createElement("div");
@@ -345,6 +350,7 @@
             requestAnimationFrame(() => st.classList.add("on"));
 
             hold = -1;
+            opening = bi;
             ov = {[bi]: .74};
             if (seed >= 0) ov[seed] = -1;
             fx = {i: bi, r: 8, a: 0, rays: 0, rot: 0};
@@ -406,6 +412,7 @@
                     alive = false;
                     running = false;
                     ov = null;
+                    opening = -1;
                     wobI = -1;
                     removeEventListener("keydown", onKey);
                     ph.parentNode.insertBefore(card, ph);
@@ -455,7 +462,7 @@
         // a tulip that opened while she was away (in the last week) and she hasn't watched yet, or ?bloom to replay
         {
             const T = nowT(), n = planted(T), k = n - 1;
-            if (k >= 1 && k <= MAXT && (TEST.has("bloom") || (store.get() < k && T - monthStart(k) < 7))) hold = k - 1;
+            if (k >= 1 && (TEST.has("bloom") || (store.get() < k && T - monthStart(k) < 7))) hold = k - 1;
         }
 
         let grown = reduceMotion || hold >= 0;
@@ -474,7 +481,7 @@
             if (n !== lastN) {
                 const k = n - 1;
                 lastN = n;
-                if (k >= 1 && k <= MAXT) {
+                if (k >= 1) {
                     hold = k - 1;
                     grown = true;
                     caption();

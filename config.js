@@ -79,7 +79,7 @@ window.CONFIG = {
         notes: []                        // optional extra notes beside your chart
     },
     showLetters: true,                  // the "open when…" letters section (false = temporarily hide it; its hidden heart is dropped too)
-    garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary (false to hide)
+    garden: true,                       // "our little garden": a new tulip every month, each one blooms on your monthly anniversary; 7 to a pot, then a new pot (false to hide)
     // what she sees when each tulip opens (at your 'sinceTime', e.g. 00:55 on the 7th). First line = tulip no. 1, second = no. 2, …
     // A missing line just says "three months of us ♡". Write your own ♡
     // To watch it yourself before she does: open the site with ?bloomin=20 at the end of the address (it opens in 20 seconds).
@@ -334,9 +334,11 @@ window.CONFIG = {
     sealedLetter: null,
 
     // SELF-DESTRUCT: a countdown in the corner; when it hits zero the whole site wipes to a blank page and stays gone.
-    // on: true = armed, false = off (no countdown, site stays).  at = the deadline (+05:45 = Nepal time).
+    // on: true = armed, false = off (no countdown, site stays).  at = the deadline, e.g. "2027-12-13T20:45:00+05:45" (+05:45 = Nepal time).
+    // CAREFUL: if the deadline is already in the past, turning it on blanks the site straight away and erases her saved progress.
+    // So set a new, future date first. With no date ("") nothing happens, even when it's on.
     selfDestruct: {
         on: false,
-        at: "2026-12-13T20:45:00+05:45"
+        at: ""
     }
 };

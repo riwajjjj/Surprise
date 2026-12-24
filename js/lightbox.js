@@ -33,6 +33,14 @@
             if (opens) open(ph);
         }, 260);
     });
+    // the keyboard: Enter or Space on a photo opens it big
+    document.addEventListener("keydown", e => {
+        if ((e.key !== "Enter" && e.key !== " ") || e.repeat || !e.target.matches(".polaroid, .print, .ph[role=button]")) return;
+        const ph = e.target.matches(".ph") ? e.target : e.target.querySelector(".ph");
+        if (!ph) return;
+        e.preventDefault();
+        open(ph);
+    });
     $("#lbClose").onclick = () => lb.close();
     lb.addEventListener("click", e => {
         if (e.target === lb) lb.close();

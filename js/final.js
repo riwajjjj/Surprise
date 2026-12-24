@@ -13,7 +13,7 @@
     $("#finalLetter").innerHTML = !useScan
         ? `<div class="letter-paper torn"><p class="to">dear ${esc(C.to)},</p><p class="body">${esc(F.body)}</p><p class="sig">always, ${esc(C.from)}</p></div>`
         : F.scan
-            ? `<div class="scan">${washi()}<span class="ph scan-photo" data-cap="read it twice ♡"><img src="${esc(F.scan)}" alt="a handwritten letter" loading="lazy" decoding="async"></span></div>`
+            ? `<div class="scan">${washi()}<span class="ph scan-photo" role="button" tabindex="0" data-cap="read it twice ♡"><img src="${esc(F.scan)}" alt="a handwritten letter" loading="lazy" decoding="async"></span></div>`
             : `<div class="scan"><div class="scan-sheet" role="img" aria-label="${esc(`a handwritten letter: dear ${C.to}, ${F.body} always, ${C.from}`)}">
                  <span class="stain" aria-hidden="true"></span>
                  <div class="ink" aria-hidden="true"><p class="ink-to">dear ${esc(C.to)},</p><p class="ink-body">${inked(F.body)}</p>

@@ -3,19 +3,29 @@
 (() => {
     /* ---------- scrapbook spreads: hand-placed, overlapping collages ---------- */
     const richText = t => String(t ?? "").split(/<br\s*\/?>/i).map(esc).join("<br>");
+
     function memento(m) {
         switch (m.type) {
-            case "ticket": return `<div class="m m-ticket${m.red ? " red" : ""}"><div class="a"><span>admit one</span><b>${esc(m.title)}</b><span>${esc(m.date)}</span></div><div class="s">no. ${pad(Math.floor(rnd() * 90 + 10))}${pad(Math.floor(rnd() * 99))}</div></div>`;
-            case "receipt": return `<div class="m m-receipt"><b>${esc(m.title)}</b><span class="dt">${esc(m.date)}</span>${(m.lines || []).map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}<hr><div class="row tot"><span>total</span><span>${esc(m.total)}</span></div><span class="thx">thank you, come again ♡</span></div>`;
-            case "note": return `<div class="m m-note torn">${esc(m.text)}</div>`;
-            case "sticker": return `<div class="m"><span class="m-sticker${m.heart ? " heart" : ""}" style="--sc:${washes[Math.floor(rnd() * 4)]}">${richText(m.text)}</span></div>`;
-            case "tag": return `<div class="m m-tag"><span class="hole"></span><span class="lbl">${esc(m.label)}</span><span class="val">${esc(m.text)}</span></div>`;
-            case "screenshot": return `<div class="m m-shot"><span class="washi" style="--wash:var(--rose);top:-12px;left:calc(50% - 40px);width:80px;transform:rotate(${tilt(6).toFixed(1)}deg)"></span><span class="ph shot-ph" data-cap="${esc(m.caption || "")}" data-stamp=""><img alt="${esc(m.caption || "a screenshot of our texts")}" loading="lazy" decoding="async" src="${src(m.src, "9/16", false, "screenshot")}"></span>${m.caption ? `<span class="shot-cap">${esc(m.caption)}</span>` : ""}</div>`;
-            case "chat": return `<div class="m m-chat"><div class="chat-top"><span class="dot"></span><b>${esc(m.with || C.to)}</b><span>${esc(m.date || "")}</span></div>${(m.messages || []).map(([who, t]) => `<p class="b ${who === "me" ? "me" : "them"}">${esc(t)}</p>`).join("")}</div>`;
-            case "leaf": return `<div class="m"><svg class="m-leaf" viewBox="0 0 100 160" aria-hidden="true"><path d="M50 150C48 120 52 95 50 70 30 62 14 44 16 22 34 24 46 40 50 58 54 40 66 24 84 22 86 44 70 62 50 70"/><path class="vein" d="M50 155V40M50 90 34 78M50 110 66 98M50 70 28 40M50 66 72 38"/></svg></div>`;
+            case "ticket":
+                return `<div class="m m-ticket${m.red ? " red" : ""}"><div class="a"><span>admit one</span><b>${esc(m.title)}</b><span>${esc(m.date)}</span></div><div class="s">no. ${pad(Math.floor(rnd() * 90 + 10))}${pad(Math.floor(rnd() * 99))}</div></div>`;
+            case "receipt":
+                return `<div class="m m-receipt"><b>${esc(m.title)}</b><span class="dt">${esc(m.date)}</span>${(m.lines || []).map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}<hr><div class="row tot"><span>total</span><span>${esc(m.total)}</span></div><span class="thx">thank you, come again ♡</span></div>`;
+            case "note":
+                return `<div class="m m-note torn">${esc(m.text)}</div>`;
+            case "sticker":
+                return `<div class="m"><span class="m-sticker${m.heart ? " heart" : ""}" style="--sc:${washes[Math.floor(rnd() * 4)]}">${richText(m.text)}</span></div>`;
+            case "tag":
+                return `<div class="m m-tag"><span class="hole"></span><span class="lbl">${esc(m.label)}</span><span class="val">${esc(m.text)}</span></div>`;
+            case "screenshot":
+                return `<div class="m m-shot"><span class="washi" style="--wash:var(--rose);top:-12px;left:calc(50% - 40px);width:80px;transform:rotate(${tilt(6).toFixed(1)}deg)"></span><span class="ph shot-ph" role="button" tabindex="0" data-cap="${esc(m.caption || "")}" data-stamp=""><img alt="${esc(m.caption || "a screenshot of our texts")}" loading="lazy" decoding="async" src="${src(m.src, "9/16", false, "screenshot")}"></span>${m.caption ? `<span class="shot-cap">${esc(m.caption)}</span>` : ""}</div>`;
+            case "chat":
+                return `<div class="m m-chat"><div class="chat-top"><span class="dot"></span><b>${esc(m.with || C.to)}</b><span>${esc(m.date || "")}</span></div>${(m.messages || []).map(([who, t]) => `<p class="b ${who === "me" ? "me" : "them"}">${esc(t)}</p>`).join("")}</div>`;
+            case "leaf":
+                return `<div class="m"><svg class="m-leaf" viewBox="0 0 100 160" aria-hidden="true"><path d="M50 150C48 120 52 95 50 70 30 62 14 44 16 22 34 24 46 40 50 58 54 40 66 24 84 22 86 44 70 62 50 70"/><path class="vein" d="M50 155V40M50 90 34 78M50 110 66 98M50 70 28 40M50 66 72 38"/></svg></div>`;
         }
         return "";
     }
+
 // slot = [left %, top %, width %, rotation]; two mirrored layouts alternate between pages
     const PHOTO_SLOTS = [[2, 3, 30, -4], [29, 15, 26, 3], [56, 1, 31, -2], [6, 52, 28, 5], [60, 46, 31, -3]];
     const MEMO_SLOTS = [[37, 63, 20, -6], [86, 4, 13, 9], [40, 0, 15, -7]];
@@ -33,10 +43,20 @@
     const pages = [];
     C.chapters.forEach((ch, ci) => {
         const photos = ch.photos || [], memos = ch.mementos || [];
-        if (!photos.length) { pages.push({ ch, ci, cont: false, photos: [], mementos: memos.slice(0, 6) }); return; }
+        if (!photos.length) {
+            pages.push({ch, ci, cont: false, photos: [], mementos: memos.slice(0, 6)});
+            return;
+        }
         for (let i = 0; i < photos.length; i += 5) {
             const chunk = photos.slice(i, i + 5);
-            pages.push({ ch, ci, start: i, cont: i > 0, photos: chunk, mementos: i === 0 ? memos.slice(0, (chunk.length <= 2 ? 5 : 3) + (chunk.length <= 1 && memos.some(m => m.type === "screenshot") ? 1 : 0)) : [] });
+            pages.push({
+                ch,
+                ci,
+                start: i,
+                cont: i > 0,
+                photos: chunk,
+                mementos: i === 0 ? memos.slice(0, (chunk.length <= 2 ? 5 : 3) + (chunk.length <= 1 && memos.some(m => m.type === "screenshot") ? 1 : 0)) : []
+            });
         }
     });
     $("#spreads").innerHTML = pages.map((pg, pi) => {
@@ -51,7 +71,8 @@
         const tw = t => (t * Number(car.split("/")[1]) / 10).toFixed(2);   // top as % of page width
         let d = 0;
         const items = pg.photos.map((p, k) => {
-            let [l, t, w, r] = pSlots[k]; if (flip) [l, t, w, r] = mirror([l, t, w, r]);
+            let [l, t, w, r] = pSlots[k];
+            if (flip) [l, t, w, r] = mirror([l, t, w, r]);
             r = (r + tilt(1.5)).toFixed(1);
             const tape = k % 2 ? washi("corner") : washi();
             const pos = `--l:${l}%;--t:${t}%;--tw:${tw(t)};--w:${w}%;--r:${r}deg;--z:${k + 1};--d:${(d++ * .09).toFixed(2)}s`;
@@ -70,7 +91,10 @@
         });
         const scrawl = pg.ch.scrawl && !pg.cont ? `<span class="scrawl" style="${flip ? "left" : "right"}:6%;bottom:4%;transform:rotate(${tilt(8).toFixed(1)}deg)">${esc(pg.ch.scrawl)} ${flip ? "↗" : "↖"}</span>` : "";
         return `<article class="spread"><div class="spread-page torn">
-      <div class="chapter"><h2>${esc(pg.ch.title)}${pg.cont ? " (cont.)" : ""}${ULINES[pi % 2]}</h2>${(() => { const w = String(pg.ch.when || ""), c = w.length > 0 && w.length <= 6; return `<span class="when${c ? " circled" : ""}">${esc(w)}${c ? CIRCLE : ""}</span>`; })()}</div>
+      <div class="chapter"><h2>${esc(pg.ch.title)}${pg.cont ? " (cont.)" : ""}${ULINES[pi % 2]}</h2>${(() => {
+            const w = String(pg.ch.when || ""), c = w.length > 0 && w.length <= 6;
+            return `<span class="when${c ? " circled" : ""}">${esc(w)}${c ? CIRCLE : ""}</span>`;
+        })()}</div>
       <div class="collage free" style="--car:${car}">${items.join("")}</div>${scrawl}
     </div></article>`;
     }).join("");
@@ -79,13 +103,32 @@
     function fitCollages() {
         const desktop = innerWidth > 760 && CSS.supports("container-type", "inline-size");
         const cs = [...document.querySelectorAll(".collage.free")];
-        if (!desktop) { cs.forEach(c => { c.style.height = ""; c.style.aspectRatio = ""; }); return; }
-        const hs = cs.map(c => { let b = 0; for (const k of c.children) b = Math.max(b, k.offsetTop + k.offsetHeight); return b; });
-        cs.forEach((c, i) => { c.style.aspectRatio = "auto"; c.style.height = Math.ceil(hs[i] + 34) + "px"; });
+        if (!desktop) {
+            cs.forEach(c => {
+                c.style.height = "";
+                c.style.aspectRatio = "";
+            });
+            return;
+        }
+        const hs = cs.map(c => {
+            let b = 0;
+            for (const k of c.children) b = Math.max(b, k.offsetTop + k.offsetHeight);
+            return b;
+        });
+        cs.forEach((c, i) => {
+            c.style.aspectRatio = "auto";
+            c.style.height = Math.ceil(hs[i] + 34) + "px";
+        });
     }
-    let fitT; const refit = () => { clearTimeout(fitT); fitT = setTimeout(fitCollages, 60); };
+
+    let fitT;
+    const refit = () => {
+        clearTimeout(fitT);
+        fitT = setTimeout(fitCollages, 60);
+    };
     fitCollages();
-    onWidthChange(refit); addEventListener("load", refit);
+    onWidthChange(refit);
+    addEventListener("load", refit);
     if (document.fonts) document.fonts.ready.then(refit);
     document.querySelectorAll(".collage img").forEach(im => im.complete || im.addEventListener("load", refit));
 })();

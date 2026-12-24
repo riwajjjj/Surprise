@@ -6,13 +6,12 @@
     const SD = (window.CONFIG && window.CONFIG.selfDestruct) || null;
     if (!SD || !SD.on) return;                       // switched off in config.js
     const DEADLINE = new Date(SD.at).getTime();
-    if (isNaN(DEADLINE)) return;                     // bad date in config → stay safe, do nothing
-
     let test = NaN;
     try {
         test = parseInt(new URLSearchParams(location.search).get("boom"), 10);
     } catch (e) {
     }
+    if (isNaN(DEADLINE) && !(test > 0)) return;      // no date (or a bad one) in config → stay safe, do nothing
     const end = test > 0 ? Date.now() + test * 1000 : DEADLINE;
 
     const GONE = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
