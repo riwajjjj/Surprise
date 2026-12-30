@@ -195,7 +195,7 @@ window.CONFIG = {
         {
             title: "how it happened", when: "just friends → us", scrawl: "we had no idea.",
             photos: [   // page 1, left: the mirror selfie from your first hangout, as friends
-                {src: "photos/5.JPG", caption: "our first hangout", stamp: "21 09 '26", ar: "3/4"}
+                {src: "photos/5.jpg", caption: "our first hangout", stamp: "21 09 '26", ar: "3/4"}
             ],
             mementos: [
                 // page 1, right: your real screenshot of the texts
@@ -210,8 +210,8 @@ window.CONFIG = {
         {
             title: "us, now", when: "one month in", scrawl: "only the beginning",
             photos: [   // page 2: first photo on the right, second on the left
-                {src: "photos/7.JPG", caption: "the day you got your first flowers", stamp: "01 11 '26", ar: "1/1"},   // shows on the right: a photo from the day you gave her her first flowers
-                {src: "photos/8.JPG", caption: "our comfort place, again", stamp: "12 10 '26", ar: "4/5"}    // shows on the left: the comforting place, your 2nd time there
+                {src: "photos/7.jpg", caption: "the day you got your first flowers", stamp: "01 11 '26", ar: "1/1"},   // shows on the right: a photo from the day you gave her her first flowers
+                {src: "photos/8.jpg", caption: "our comfort place, again", stamp: "12 10 '26", ar: "4/5"}    // shows on the left: the comforting place, your 2nd time there
             ],
             mementos: [
                 {type: "ticket", title: "first flowers · from me", date: "01.11.2026", red: true},
@@ -235,7 +235,7 @@ window.CONFIG = {
 
     // FILM ROLL: the strip of film frames on the cork board, left to right. Landscape photos fit best.
     // Each frame is a path, or { src: "...", caption: "..." } to add a caption. Add as many frames as you like.
-    filmRoll: ["photos/9.jpg", "photos/10.jpg", "photos/11.jpg", "photos/12.jpg"],          // use [] to hide the film strip
+    filmRoll: ["photos/9.jpg", "photos/10.jpg", "photos/11.jpg", "photos/12.jpg", "photos/14.jpg", "photos/15.jpg", "photos/16.jpg"],          // use [] to hide the film strip
 
     reasons: [
         "you were my best friend before anything else",
