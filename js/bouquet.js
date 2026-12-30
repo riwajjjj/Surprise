@@ -40,51 +40,105 @@
 
     /* load the pictures a little before she reaches the end, so it's instant when she taps */
     let loading = null;
+
     function load() {
         if (loading) return loading;
-        loading = Promise.all(imgs.map(im => { im.src = im.dataset.src; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }));
+        loading = Promise.all(imgs.map(im => {
+            im.src = im.dataset.src;
+            return (im.decode ? im.decode() : Promise.resolve()).catch(() => {
+            });
+        }));
         return loading;
     }
+
     if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "900px 0px" });
+        const io = new IntersectionObserver(es => {
+            if (es.some(e => e.isIntersecting)) {
+                io.disconnect();
+                load();
+            }
+        }, {rootMargin: "900px 0px"});
         io.observe(btn);
     } else load();
 
     function pop() {
         if (reduceMotion) return;
         burstBox.innerHTML = "";
-        popHearts(burstBox, 40, { x: 200, y: [30, 270], spin: 100, step: .015, size: [14, 30], petal: i => i % 3 !== 0,
-            colors: ["#7a1f31", "#e8b3b3", "#f3d6d2", "#eea586", "#ffffff", "#ec90a8", "#c98a8f"] });
-        const fh = rain.offsetHeight + 40, pc = [["#f3d6d2", "#c98a8f"], ["#fde9e4", "#e8b3b3"], ["#b8546a", "#7a1f31"], ["#fff3ec", "#eea586"], ["#ffffff", "#e6d6ba"]];
-        rain.innerHTML = Array.from({ length: 14 }, (_, i) => { const [a, b] = pc[i % pc.length];
-            return `<i style="--px:${(Math.random() * 100).toFixed(0)}%;--pw:${(8 + Math.random() * 7).toFixed(0)}px;--pc:${b};--pc2:${a};--sx:${(Math.random() * 60 - 30).toFixed(0)}px;--fh:${fh}px;--pd:${(6 + Math.random() * 5).toFixed(1)}s;--pdl:${(.3 + Math.random() * 5).toFixed(1)}s"></i>`; }).join("");
+        popHearts(burstBox, 40, {
+            x: 200, y: [30, 270], spin: 100, step: .015, size: [14, 30], petal: i => i % 3 !== 0,
+            colors: ["#7a1f31", "#e8b3b3", "#f3d6d2", "#eea586", "#ffffff", "#ec90a8", "#c98a8f"]
+        });
+        const fh = rain.offsetHeight + 40,
+            pc = [["#f3d6d2", "#c98a8f"], ["#fde9e4", "#e8b3b3"], ["#b8546a", "#7a1f31"], ["#fff3ec", "#eea586"], ["#ffffff", "#e6d6ba"]];
+        rain.innerHTML = Array.from({length: 14}, (_, i) => {
+            const [a, b] = pc[i % pc.length];
+            return `<i style="--px:${(Math.random() * 100).toFixed(0)}%;--pw:${(8 + Math.random() * 7).toFixed(0)}px;--pc:${b};--pc2:${a};--sx:${(Math.random() * 60 - 30).toFixed(0)}px;--fh:${fh}px;--pd:${(6 + Math.random() * 5).toFixed(1)}s;--pdl:${(.3 + Math.random() * 5).toFixed(1)}s"></i>`;
+        }).join("");
     }
 
     let T = [], run = 0;
+
     async function play() {
-        T.forEach(clearTimeout); T = [];
+        T.forEach(clearTimeout);
+        T = [];
         const me = ++run;                                                                  // a newer play (or close) cancels this one
-        stage.className = "bq"; line.textContent = ""; burstBox.innerHTML = ""; rain.innerHTML = "";
+        stage.className = "bq";
+        line.textContent = "";
+        burstBox.innerHTML = "";
+        rain.innerHTML = "";
         void stage.offsetWidth;
         const title = B.title || "for you ♡";
-        if (reduceMotion) { await load(); stage.classList.add("b1", "b2", "b3", "b4", "b5", "b6", "b7"); line.textContent = title; return; }
+        if (reduceMotion) {
+            await load();
+            stage.classList.add("b1", "b2", "b3", "b4", "b5", "b6", "b7");
+            line.textContent = title;
+            return;
+        }
         const t0 = performance.now(), ready = load();
         const at = (ms, fn) => T.push(setTimeout(fn, ms));
         at(60, () => stage.classList.add("b1"));                                         // the wrapped bundle drops in
-        at(750, () => { stage.classList.add("b2"); line.textContent = "wait for it…"; });   // it shakes, harder and harder
+        at(750, () => {
+            stage.classList.add("b2");
+            line.textContent = "wait for it…";
+        });   // it shakes, harder and harder
         await ready;                                                                       // (pictures are almost always ready by now)
         const go = Math.max(0, 2150 - (performance.now() - t0));
         if (!dlg.open || me !== run) return;
-        at(go, () => { stage.classList.add("b3"); line.textContent = ""; });              // the paper fans open
+        at(go, () => {
+            stage.classList.add("b3");
+            line.textContent = "";
+        });              // the paper fans open
         at(go + 450, () => stage.classList.add("b4"));                                    // greenery bursts out, stems rise, buds appear
         at(go + 1700, () => stage.classList.add("b5"));                                   // the flowers bloom, from the middle outwards
         at(go + 3500, () => stage.classList.add("b6"));                                   // the ribbon wraps round and the bow ties
-        at(go + 4100, () => { stage.classList.add("b7"); line.textContent = title; pop(); }); // POP
+        at(go + 4100, () => {
+            stage.classList.add("b7");
+            line.textContent = title;
+            pop();
+        }); // POP
     }
-    const close = () => { run++; T.forEach(clearTimeout); T = []; dlg.close(); };
-    btn.addEventListener("click", () => { dlg.showModal(); play(); });
+
+    const close = () => {
+        run++;
+        T.forEach(clearTimeout);
+        T = [];
+        dlg.close();
+    };
+    btn.addEventListener("click", () => {
+        dlg.showModal();
+        play();
+    });
     stage.querySelector('[data-a="again"]').addEventListener("click", play);
     stage.querySelector('[data-a="close"]').addEventListener("click", close);
-    dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
-    dlg.addEventListener("close", () => { if (dlg.open) return; run++; T.forEach(clearTimeout); T = []; rain.innerHTML = ""; });   // (this event arrives a moment late: ignore it if she already reopened)
-    })();
+    dlg.addEventListener("click", e => {
+        if (e.target === dlg) close();
+    });
+    dlg.addEventListener("close", () => {
+        if (dlg.open) return;
+        run++;
+        T.forEach(clearTimeout);
+        T = [];
+        rain.innerHTML = "";
+    });   // (this event arrives a moment late: ignore it if she already reopened)
+})();
+

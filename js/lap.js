@@ -14,24 +14,41 @@
 
     // the real distance along the orbit: add up the Earth's path in 6-hour steps (or the average speed if the library didn't load)
     const helio = t => A.HelioVector(A.Body.Earth, A.MakeTime(new Date(t)));
-    const speedAt = t => { if (!A) return 29.78; const s = A.HelioState(A.Body.Earth, A.MakeTime(new Date(t))); return Math.hypot(s.vx, s.vy, s.vz) * AU / 86400; };   // km per second
+    const speedAt = t => {
+        if (!A) return 29.78;
+        const s = A.HelioState(A.Body.Earth, A.MakeTime(new Date(t)));
+        return Math.hypot(s.vx, s.vy, s.vz) * AU / 86400;
+    };   // km per second
     let baseT = start, baseKm = 0;
+
     function catchUp(now) {
         if (now <= baseT) return;
-        if (!A) { baseKm += (now - baseT) / 1000 * 29.78; baseT = now; return; }
+        if (!A) {
+            baseKm += (now - baseT) / 1000 * 29.78;
+            baseT = now;
+            return;
+        }
         const step = 6 * 36e5;
         let prev = helio(baseT);
         for (let t = baseT + step; t <= now; t += step) {
-            const v = helio(t); baseKm += Math.hypot(v.x - prev.x, v.y - prev.y, v.z - prev.z) * AU; prev = v; baseT = t;
+            const v = helio(t);
+            baseKm += Math.hypot(v.x - prev.x, v.y - prev.y, v.z - prev.z) * AU;
+            prev = v;
+            baseT = t;
         }
     }
+
     const lonAt = t => A.EclipticLongitude(A.Body.Earth, A.MakeTime(new Date(t)));   // where the Earth is on its orbit (degrees)
 
     /* ---------- the orbit drawing: the sun, our path so far in gold, a heart where we started, the Earth where we are now ---------- */
     const orbit = $("#lapOrbit"), R = 72, c = 100, rad = Math.PI / 180;
     const at = deg => [c + R * Math.cos((-90 - deg) * rad), c + R * Math.sin((-90 - deg) * rad)];   // 0° = top, going anticlockwise like the real Earth
     const HEART = "M0 4.2C-2.7 2.2-4.7.5-4.7-1.6-4.7-3-3.6-4-2.4-4-1.3-4-.5-3.4 0-2.6.5-3.4 1.3-4 2.4-4 3.6-4 4.7-3 4.7-1.6 4.7.5 2.7 2.2 0 4.2Z";
-    const rays = Array.from({ length: 12 }, (_, i) => { const a = i * 30 * rad; return `<line x1="${(c + 19 * Math.cos(a)).toFixed(1)}" y1="${(c + 19 * Math.sin(a)).toFixed(1)}" x2="${(c + 25 * Math.cos(a)).toFixed(1)}" y2="${(c + 25 * Math.sin(a)).toFixed(1)}"/>`; }).join("");
+    const rays = Array.from({length: 12}, (_, i) => {
+        const a = i * 30 * rad;
+        return `<line x1="${(c + 19 * Math.cos(a)).toFixed(1)}" y1="${(c + 19 * Math.sin(a)).toFixed(1)}" x2="${(c + 25 * Math.cos(a)).toFixed(1)}" y2="${(c + 25 * Math.sin(a)).toFixed(1)}"/>`;
+    }).join("");
+
     function drawOrbit(deg) {
         const [sx, sy] = at(0), [ex, ey] = at(deg), big = deg > 180 ? 1 : 0;
         const path = deg < .5 ? "" : deg >= 359.5 ? `<circle cx="${c}" cy="${c}" r="${R}" class="lap-done"/>` : `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}A${R} ${R} 0 ${big} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}" class="lap-done"/>`;
@@ -44,7 +61,9 @@
 
     /* ---------- the numbers ---------- */
     const kmEl = $("#lapKm"), noteEl = $("#lapNote"), fmt = n => Math.floor(n).toLocaleString("en-US");
-    const pad2 = n => String(n).padStart(2, "0"), sw = wallOf(start), back = `${pad2(sw.d)}.${pad2(sw.mo + 1)}.${sw.y + 1}`;
+    const pad2 = n => String(n).padStart(2, "0"), sw = wallOf(start),
+        back = `${pad2(sw.d)}.${pad2(sw.mo + 1)}.${sw.y + 1}`;
+
     function refresh(now) {
         catchUp(now);
         const laps = Math.floor((now - start) / YEAR);
@@ -56,21 +75,39 @@
             ? `${pct}% of our first lap. on ${back} we'll be right back where we started ♡`
             : `${laps} full ${laps === 1 ? "lap" : "laps"} around the sun together, and ${pct}% of the next one ♡`;
     }
+
     box.hidden = false;
     let live = false, speed = speedAt(Date.now()), raf = 0, last = 0;
     refresh(Date.now());
     const tick = ts => {
         if (!live) return;
         if (ts - last > 110) {                                   // ~9 times a second: the last digits roll, the rest stay calm
-            last = ts; const now = Date.now();
+            last = ts;
+            const now = Date.now();
             kmEl.textContent = fmt(Math.max(0, baseKm + (now - baseT) / 1000 * speed)) + " km";
         }
         raf = requestAnimationFrame(tick);
     };
-    const go = on => { live = on && !document.hidden; cancelAnimationFrame(raf); if (live) { refresh(Date.now()); speed = speedAt(Date.now()); raf = requestAnimationFrame(tick); } };
+    const go = on => {
+        live = on && !document.hidden;
+        cancelAnimationFrame(raf);
+        if (live) {
+            refresh(Date.now());
+            speed = speedAt(Date.now());
+            raf = requestAnimationFrame(tick);
+        }
+    };
     kmEl.textContent = fmt(baseKm + (Date.now() - baseT) / 1000 * speed) + " km";
     let inView = false;
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; box.classList.toggle("shown", inView || box.classList.contains("shown")); go(inView); }, { threshold: .2 }).observe(box);
-    else { inView = true; box.classList.add("shown"); go(true); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => {
+        inView = es[0].isIntersecting;
+        box.classList.toggle("shown", inView || box.classList.contains("shown"));
+        go(inView);
+    }, {threshold: .2}).observe(box);
+    else {
+        inView = true;
+        box.classList.add("shown");
+        go(true);
+    }
     document.addEventListener("visibilitychange", () => go(inView));
 })();

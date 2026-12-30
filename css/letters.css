@@ -1,85 +1,359 @@
 /* letters.css: open-when envelopes and the letter-opening animation */
 
 /* ---------- open-when envelopes: a loose pile of sealed letters, each with a label stuck on ---------- */
-.envelopes{display:grid;grid-template-columns:repeat(3,minmax(0,270px));justify-content:center;gap:62px 46px;padding:14px 0 26px}
-.env{--ec:#e8d3b2;--flap:52%;position:relative;aspect-ratio:3/2;text-align:left;
-    transform:rotate(var(--r,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.env:nth-child(3n+2){--ec:#dfc6a5}
-.env:nth-child(3n){--ec:var(--rose)}
-.env:hover{transform:rotate(0deg) translateY(-6px)}
-/* the body, with the two fold lines running up from the bottom corners */
-.env::after{content:"";position:absolute;inset:0;z-index:2;border-radius:3px;background-color:var(--ec);
-    background-image:var(--grain,none),
-    linear-gradient(to top right,transparent calc(50% - 1px),rgba(90,60,30,.2) 50%,transparent calc(50% + 1px)),
-    linear-gradient(to top left,transparent calc(50% - 1px),rgba(90,60,30,.2) 50%,transparent calc(50% + 1px)),
-    linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.07));
-    background-size:auto,50% 54%,50% 54%,100% 100%;background-position:0 0,left bottom,right bottom,0 0;background-repeat:repeat,no-repeat,no-repeat,no-repeat;
-    box-shadow:0 18px 26px -16px rgba(60,35,15,.7)}
-/* the pointed flap (a triangle drawn with gradients, so it can cast a shadow) */
-.env::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--flap);z-index:3;transform-origin:top center;
-    background:
-            linear-gradient(to top right,transparent calc(50% - .6px),rgba(255,255,255,.16) calc(50% + .6px)) left/50.2% 100% no-repeat,
-            linear-gradient(to top left,transparent calc(50% - .6px),rgba(255,255,255,.16) calc(50% + .6px)) right/50.2% 100% no-repeat,
-            linear-gradient(to top right,transparent calc(50% - .6px),var(--ec) calc(50% + .6px)) left/50.2% 100% no-repeat,
-            linear-gradient(to top left,transparent calc(50% - .6px),var(--ec) calc(50% + .6px)) right/50.2% 100% no-repeat;
-    filter:drop-shadow(0 3px 3px rgba(60,35,15,.3));transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
-.env:not(.read):hover::before{transform:perspective(500px) rotateX(-26deg)}   /* it lifts a little when she hovers */
-.env .wax{top:calc(var(--flap) - 2%);z-index:5}
-.env .postage,.env .rubber{z-index:4}
-/* the label stuck across the bottom */
-.env .to{position:absolute;left:8%;right:8%;bottom:-13px;z-index:4;padding:7px 10px 9px;text-align:center;text-wrap:balance;
-    background:var(--card);background-image:var(--grain,none);font-family:var(--f-hand),cursive;font-size:25px;line-height:1;color:#2f2620;
-    transform:rotate(-1.5deg);box-shadow:0 1px 2px rgba(40,25,15,.2),0 7px 9px -6px rgba(40,25,15,.5)}
-.env:nth-child(even) .to{transform:rotate(1.3deg)}
-.env .to small{display:block;font-family:var(--f-type),monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cherry);margin-bottom:4px}
-/* once she has opened one: the flap stays up, the seal is broken, the letter peeks out */
-.env .peek{position:absolute;left:9%;right:9%;top:-13%;height:60%;z-index:1;opacity:0;transform:translateY(34%);
-    background:var(--card);background-image:repeating-linear-gradient(transparent 0 9px,rgba(80,120,160,.25) 9px 10px);background-position:0 7px;
-    box-shadow:0 1px 2px rgba(40,25,15,.25);transition:transform .6s cubic-bezier(.3,1.3,.5,1) .15s,opacity .2s ease .15s}
-.env.read .peek{opacity:1;transform:none}
-.env.read::before{z-index:0;transform:scaleY(-.6);filter:brightness(.88)}
-/* the seal, snapped in two: one half stays on the envelope, the other has slipped down beside it */
-.env.read .wax{background:none;box-shadow:none;color:transparent;opacity:.9}
-.env.read .wax::before,.env.read .wax::after{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:radial-gradient(circle at 35% 30%,#b0384e,var(--cherry) 45%,var(--cherry-2));box-shadow:inset 0 0 0 4px rgba(0,0,0,.14)}
-.env.read .wax::before{clip-path:polygon(0 0,54% 0,44% 28%,57% 50%,45% 73%,54% 100%,0 100%);transform:translate(-3px,1px) rotate(-9deg)}
-.env.read .wax::after{clip-path:polygon(54% 0,100% 0,100% 100%,54% 100%,45% 73%,57% 50%,44% 28%);transform:translate(5px,5px) rotate(13deg)}
+.envelopes {
+    display: grid;
+    grid-template-columns:repeat(3, minmax(0, 270px));
+    justify-content: center;
+    gap: 62px 46px;
+    padding: 14px 0 26px
+}
 
-@media (min-width:861px){.envelopes .env:nth-child(3n+2){margin-top:28px}}   /* the middle column sits a little lower, like a casual pile */
-@media (max-width:860px){.envelopes{grid-template-columns:repeat(2,minmax(0,270px));gap:58px 30px}}
-@media (max-width:560px){
-    .envelopes{gap:46px 14px}
-    .env{--flap:48%;aspect-ratio:5/4}
-    .env .to{font-size:19px;bottom:-11px;left:5%;right:5%;padding:6px 6px 7px}
-    .env .to small{font-size:8.5px;margin-bottom:3px}
+.env {
+    --ec: #e8d3b2;
+    --flap: 52%;
+    position: relative;
+    aspect-ratio: 3/2;
+    text-align: left;
+    transform: rotate(var(--r, 0deg));
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.env:nth-child(3n+2) {
+    --ec: #dfc6a5
+}
+
+.env:nth-child(3n) {
+    --ec: var(--rose)
+}
+
+.env:hover {
+    transform: rotate(0deg) translateY(-6px)
+}
+
+/* the body, with the two fold lines running up from the bottom corners */
+.env::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 3px;
+    background-color: var(--ec);
+    background-image: var(--grain, none),
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(90, 60, 30, .2) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(90, 60, 30, .2) 50%, transparent calc(50% + 1px)),
+    linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(0, 0, 0, .07));
+    background-size: auto, 50% 54%, 50% 54%, 100% 100%;
+    background-position: 0 0, left bottom, right bottom, 0 0;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    box-shadow: 0 18px 26px -16px rgba(60, 35, 15, .7)
+}
+
+/* the pointed flap (a triangle drawn with gradients, so it can cast a shadow) */
+.env::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--flap);
+    z-index: 3;
+    transform-origin: top center;
+    background: linear-gradient(to top right, transparent calc(50% - .6px), rgba(255, 255, 255, .16) calc(50% + .6px)) left/50.2% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - .6px), rgba(255, 255, 255, .16) calc(50% + .6px)) right/50.2% 100% no-repeat,
+    linear-gradient(to top right, transparent calc(50% - .6px), var(--ec) calc(50% + .6px)) left/50.2% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - .6px), var(--ec) calc(50% + .6px)) right/50.2% 100% no-repeat;
+    filter: drop-shadow(0 3px 3px rgba(60, 35, 15, .3));
+    transition: transform .45s cubic-bezier(.3, 1.3, .5, 1)
+}
+
+.env:not(.read):hover::before {
+    transform: perspective(500px) rotateX(-26deg)
+}
+
+/* it lifts a little when she hovers */
+.env .wax {
+    top: calc(var(--flap) - 2%);
+    z-index: 5
+}
+
+.env .postage, .env .rubber {
+    z-index: 4
+}
+
+/* the label stuck across the bottom */
+.env .to {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: -13px;
+    z-index: 4;
+    padding: 7px 10px 9px;
+    text-align: center;
+    text-wrap: balance;
+    background: var(--card);
+    background-image: var(--grain, none);
+    font-family: var(--f-hand), cursive;
+    font-size: 25px;
+    line-height: 1;
+    color: #2f2620;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 1px 2px rgba(40, 25, 15, .2), 0 7px 9px -6px rgba(40, 25, 15, .5)
+}
+
+.env:nth-child(even) .to {
+    transform: rotate(1.3deg)
+}
+
+.env .to small {
+    display: block;
+    font-family: var(--f-type), monospace;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--cherry);
+    margin-bottom: 4px
+}
+
+/* once she has opened one: the flap stays up, the seal is broken, the letter peeks out */
+.env .peek {
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    top: -13%;
+    height: 60%;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(34%);
+    background: var(--card);
+    background-image: repeating-linear-gradient(transparent 0 9px, rgba(80, 120, 160, .25) 9px 10px);
+    background-position: 0 7px;
+    box-shadow: 0 1px 2px rgba(40, 25, 15, .25);
+    transition: transform .6s cubic-bezier(.3, 1.3, .5, 1) .15s, opacity .2s ease .15s
+}
+
+.env.read .peek {
+    opacity: 1;
+    transform: none
+}
+
+.env.read::before {
+    z-index: 0;
+    transform: scaleY(-.6);
+    filter: brightness(.88)
+}
+
+/* the seal, snapped in two: one half stays on the envelope, the other has slipped down beside it */
+.env.read .wax {
+    background: none;
+    box-shadow: none;
+    color: transparent;
+    opacity: .9
+}
+
+.env.read .wax::before, .env.read .wax::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 35% 30%, #b0384e, var(--cherry) 45%, var(--cherry-2));
+    box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .14)
+}
+
+.env.read .wax::before {
+    clip-path: polygon(0 0, 54% 0, 44% 28%, 57% 50%, 45% 73%, 54% 100%, 0 100%);
+    transform: translate(-3px, 1px) rotate(-9deg)
+}
+
+.env.read .wax::after {
+    clip-path: polygon(54% 0, 100% 0, 100% 100%, 54% 100%, 45% 73%, 57% 50%, 44% 28%);
+    transform: translate(5px, 5px) rotate(13deg)
+}
+
+@media (min-width: 861px) {
+    .envelopes .env:nth-child(3n+2) {
+        margin-top: 28px
+    }
+}
+
+/* the middle column sits a little lower, like a casual pile */
+@media (max-width: 860px) {
+    .envelopes {
+        grid-template-columns:repeat(2, minmax(0, 270px));
+        gap: 58px 30px
+    }
+}
+
+@media (max-width: 560px) {
+    .envelopes {
+        gap: 46px 14px
+    }
+
+    .env {
+        --flap: 48%;
+        aspect-ratio: 5/4
+    }
+
+    .env .to {
+        font-size: 19px;
+        bottom: -11px;
+        left: 5%;
+        right: 5%;
+        padding: 6px 6px 7px
+    }
+
+    .env .to small {
+        font-size: 8.5px;
+        margin-bottom: 3px
+    }
 }
 
 
 /* ---------- a letter opening: the flap lifts and the letter slides out ---------- */
-.letter-paper{position:relative;background:var(--card);color:#2f2620;padding:52px clamp(24px,5vw,52px) 48px;
-    background-image:repeating-linear-gradient(transparent 0 31px,rgba(80,120,160,.24) 31px 32px,transparent 32px 38px);   /* ruled; main.js lines the rules up under the handwriting */
-    background-position:0 var(--rule,62px);background-attachment:local;box-shadow:0 22px 34px -22px rgba(40,25,15,.6)}
-.letter-paper .to{font-family:var(--f-type),monospace;font-size:15px;margin:0 0 16px;color:var(--soft)}
-.letter-paper .body{font-family:var(--f-hand),cursive;font-size:clamp(25px,3.2vw,29px);line-height:38px;white-space:pre-line;margin:0}
-.letter-paper .sig{font-family:var(--f-sig),cursive;font-size:clamp(28px,4vw,34px);line-height:1.4;text-align:right;margin:18px 0 0;color:var(--cherry)}
+.letter-paper {
+    position: relative;
+    background: var(--card);
+    color: #2f2620;
+    padding: 52px clamp(24px, 5vw, 52px) 48px;
+    background-image: repeating-linear-gradient(transparent 0 31px, rgba(80, 120, 160, .24) 31px 32px, transparent 32px 38px); /* ruled; main.js lines the rules up under the handwriting */
+    background-position: 0 var(--rule, 62px);
+    background-attachment: local;
+    box-shadow: 0 22px 34px -22px rgba(40, 25, 15, .6)
+}
 
-#letterBox{width:fit-content;margin:auto}
-#letterBox .letter-paper{max-height:80vh;overflow:auto}
-.stage{--W:min(520px,calc(100vw - 32px));--H:min(80vh,660px);--E:calc(var(--W) * .66);
-    position:relative;width:var(--W);height:var(--H);overflow:hidden;overflow:clip;perspective:1400px}
-.stage .letter-paper{position:absolute;inset:0 4%;overflow:auto;z-index:2;
-    transform:translateY(calc(var(--H) - var(--E) * .9)) scale(.9);transition:transform 1s cubic-bezier(.3,.7,.2,1)}
-.stage .env-back,.env-front,.env-flap{position:absolute;left:0;right:0;bottom:0;height:var(--E);background:var(--ec,var(--kraft));transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .7s}
-.stage .env-back{z-index:1;filter:brightness(.82)}
-.env-front{z-index:3;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -30px 40px -30px rgba(0,0,0,.25)}
-.env-front::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 48%,rgba(0,0,0,.06) 50%,transparent 52%),linear-gradient(200deg,transparent 48%,rgba(0,0,0,.06) 50%,transparent 52%)}
-.env-flap{z-index:4;bottom:auto;top:calc(var(--H) - var(--E));height:calc(var(--E) * .6);clip-path:polygon(0 0,100% 0,50% 100%);
-    transform-origin:top center;filter:brightness(.93);transition:transform .7s cubic-bezier(.4,0,.2,1),z-index 0s .35s,opacity .7s}
-.env-flap .wax{top:auto;bottom:4%;left:50%}
-.stage.s1 .env-flap{transform:rotateX(180deg);z-index:0}
-.stage.s2 .letter-paper{transform:translateY(calc(var(--H) - var(--E) * 1.75)) scale(.9)}
-.stage.s3 .letter-paper{transform:none}
-.stage.s3 .env-back,.stage.s3 .env-front{transform:translateY(105%);opacity:0}
-.stage.s3 .env-flap{opacity:0}
-.lb-close,.letter-close{position:absolute;top:-34px;right:0;color:#fff;font-size:15px}
-.letter-close{top:14px;right:18px;color:var(--soft);z-index:2}
+.letter-paper .to {
+    font-family: var(--f-type), monospace;
+    font-size: 15px;
+    margin: 0 0 16px;
+    color: var(--soft)
+}
+
+.letter-paper .body {
+    font-family: var(--f-hand), cursive;
+    font-size: clamp(25px, 3.2vw, 29px);
+    line-height: 38px;
+    white-space: pre-line;
+    margin: 0
+}
+
+.letter-paper .sig {
+    font-family: var(--f-sig), cursive;
+    font-size: clamp(28px, 4vw, 34px);
+    line-height: 1.4;
+    text-align: right;
+    margin: 18px 0 0;
+    color: var(--cherry)
+}
+
+#letterBox {
+    width: fit-content;
+    margin: auto
+}
+
+#letterBox .letter-paper {
+    max-height: 80vh;
+    overflow: auto
+}
+
+.stage {
+    --W: min(520px, calc(100vw - 32px));
+    --H: min(80vh, 660px);
+    --E: calc(var(--W) * .66);
+    position: relative;
+    width: var(--W);
+    height: var(--H);
+    overflow: hidden;
+    overflow: clip;
+    perspective: 1400px
+}
+
+.stage .letter-paper {
+    position: absolute;
+    inset: 0 4%;
+    overflow: auto;
+    z-index: 2;
+    transform: translateY(calc(var(--H) - var(--E) * .9)) scale(.9);
+    transition: transform 1s cubic-bezier(.3, .7, .2, 1)
+}
+
+.stage .env-back, .env-front, .env-flap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--E);
+    background: var(--ec, var(--kraft));
+    transition: transform .9s cubic-bezier(.5, 0, .3, 1), opacity .7s
+}
+
+.stage .env-back {
+    z-index: 1;
+    filter: brightness(.82)
+}
+
+.env-front {
+    z-index: 3;
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    box-shadow: inset 0 -30px 40px -30px rgba(0, 0, 0, .25)
+}
+
+.env-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, transparent 48%, rgba(0, 0, 0, .06) 50%, transparent 52%), linear-gradient(200deg, transparent 48%, rgba(0, 0, 0, .06) 50%, transparent 52%)
+}
+
+.env-flap {
+    z-index: 4;
+    bottom: auto;
+    top: calc(var(--H) - var(--E));
+    height: calc(var(--E) * .6);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    filter: brightness(.93);
+    transition: transform .7s cubic-bezier(.4, 0, .2, 1), z-index 0s .35s, opacity .7s
+}
+
+.env-flap .wax {
+    top: auto;
+    bottom: 4%;
+    left: 50%
+}
+
+.stage.s1 .env-flap {
+    transform: rotateX(180deg);
+    z-index: 0
+}
+
+.stage.s2 .letter-paper {
+    transform: translateY(calc(var(--H) - var(--E) * 1.75)) scale(.9)
+}
+
+.stage.s3 .letter-paper {
+    transform: none
+}
+
+.stage.s3 .env-back, .stage.s3 .env-front {
+    transform: translateY(105%);
+    opacity: 0
+}
+
+.stage.s3 .env-flap {
+    opacity: 0
+}
+
+.lb-close, .letter-close {
+    position: absolute;
+    top: -34px;
+    right: 0;
+    color: #fff;
+    font-size: 15px
+}
+
+.letter-close {
+    top: 14px;
+    right: 18px;
+    color: var(--soft);
+    z-index: 2
+}

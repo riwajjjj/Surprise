@@ -6,7 +6,8 @@
     (function buildCover() {
         const s0 = seed, p0 = phIndex;                      // don't disturb the scrapbook's layout randomness
         const img = C.cover && C.cover.src ? esc(C.cover.src) : placeholder(0, "1/1", false, "cover");
-        seed = s0; phIndex = p0;
+        seed = s0;
+        phIndex = p0;
         const stamp = (C.cover && C.cover.stamp) || "";
         const dm = String(C.since || "").match(/^(\d{1,2})\D+(\d{1,2})/);
         const short = dm ? `${pad(dm[1])}.${pad(dm[2])}` : "";
@@ -25,22 +26,48 @@
       <span class="cover-strap"></span>`;
     })();
     let coverState = 0; // 0 closed, 1 opening, 2 gone
-    function hideCover() { if (coverState === 2) return; coverState = 2; cover.classList.add("gone"); unlockScroll(); setTimeout(() => (mix ? mix.reveal() : bg.reveal()), 900); }
-    function showCover() { cover.classList.add("in"); setTimeout(() => cover.focus({ preventScroll: true }), 300); }
+    function hideCover() {
+        if (coverState === 2) return;
+        coverState = 2;
+        cover.classList.add("gone");
+        unlockScroll();
+        setTimeout(() => (mix ? mix.reveal() : bg.reveal()), 900);
+    }
+
+    function showCover() {
+        cover.classList.add("in");
+        setTimeout(() => cover.focus({preventScroll: true}), 300);
+    }
+
     function openCover() {
         if (!cover.classList.contains("in")) return;
-        if (coverState === 1) { hideCover(); return; }        // a second tap skips ahead
+        if (coverState === 1) {
+            hideCover();
+            return;
+        }        // a second tap skips ahead
         if (coverState) return;
-        coverState = 1; toTop(); if (mix) mix.start(); else bg.start();
-        if (reduceMotion) { hideCover(); return; }
+        coverState = 1;
+        toTop();
+        if (mix) mix.start(); else bg.start();
+        if (reduceMotion) {
+            hideCover();
+            return;
+        }
         cover.classList.add("open");                          // strap snaps off, cover swings open
         setTimeout(hideCover, 3500);                          // a moment to see the inside, then into the book
     }
+
     cover.addEventListener("click", openCover);
-    cover.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCover(); } });
+    cover.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCover();
+        }
+    });
     /* ---------- the lock: a little combination lock, cute wrong answers, a postmark, falling petals, and a seal that cracks open ---------- */
     (function lockScreen() {
-        const form = $("#lockForm"), env = $(".lock-env"), msg = $("#lockMsg"), pw = $("#pw"), seal = $(".seal-btn"), combo = $("#combo");
+        const form = $("#lockForm"), env = $(".lock-env"), msg = $("#lockMsg"), pw = $("#pw"), seal = $(".seal-btn"),
+            combo = $("#combo");
         const PASS = String(C.password || "").trim();
         const useCombo = /^\d{3,6}$/.test(PASS);
         const WRONG = Array.isArray(C.wrongAnswers) && C.wrongAnswers.length ? C.wrongAnswers
@@ -67,92 +94,166 @@
         // tulip petals drifting down behind the envelope
         if (!reduceMotion) {
             const cols = [["#8a1c2e", "#b0384e"], ["#d47a90", "#f3bcca"], ["#a8344a", "#e07a8f"], ["#ebc3cb", "#fbe3e8"]];
-            lock.querySelector(".petals").innerHTML = Array.from({ length: 16 }, (_, i) => {
+            lock.querySelector(".petals").innerHTML = Array.from({length: 16}, (_, i) => {
                 const [a, b] = cols[i % cols.length];
                 return `<i style="--px:${(Math.random() * 100).toFixed(1)}%;--pw:${(9 + Math.random() * 9).toFixed(0)}px;--pc:${a};--pc2:${b};--sx:${(Math.random() * 80 - 40).toFixed(0)}px;--pd:${(9 + Math.random() * 8).toFixed(1)}s;--pdl:${(-Math.random() * 16).toFixed(1)}s"></i>`;
             }).join("");
         }
 
-        const hideLock = () => { lock.classList.add("gone"); setTimeout(() => { lock.hidden = true; }, 900); };
-        if (!PASS) { hideLock(); showCover(); return; }
+        const hideLock = () => {
+            lock.classList.add("gone");
+            setTimeout(() => {
+                lock.hidden = true;
+            }, 900);
+        };
+        if (!PASS) {
+            hideLock();
+            showCover();
+            return;
+        }
         // keep a trailing "(day · month)" together on one line
         $("#hintLbl").innerHTML = esc(C.passwordHint || "").replace(/\s*(\([^)]*\))\s*$/, ' <span class="nw">$1</span>');
 
         // the combination lock: one wheel per digit
         const dials = [];
+
         function setIdx(d, idx, anim) {
             if (!anim) d.strip.style.transition = "none";
-            d.idx = idx; d.strip.style.setProperty("--i", idx);
-            if (!anim) { void d.strip.offsetWidth; d.strip.style.transition = ""; }
+            d.idx = idx;
+            d.strip.style.setProperty("--i", idx);
+            if (!anim) {
+                void d.strip.offsetWidth;
+                d.strip.style.transition = "";
+            }
         }
+
         function step(d, dir) {
             if (done) return;
             if (d.idx < 4 || d.idx > 25) setIdx(d, 10 + d.v, false);           // recentre before it runs out of numbers
             d.v = (d.v + dir + 10) % 10;
             setIdx(d, d.idx + dir, true);
             d.el.setAttribute("aria-valuenow", d.v);
-            clearTimeout(d.t); d.t = setTimeout(() => setIdx(d, 10 + d.v, false), 300);
+            clearTimeout(d.t);
+            d.t = setTimeout(() => setIdx(d, 10 + d.v, false), 300);
             // deliberate input: turning the dials never opens the lock by itself, she has to press the seal (or Enter)
             if (msg.textContent) msg.textContent = "";
         }
-        function setTo(d, v) { const diff = ((v - d.v) + 10) % 10; if (diff) step(d, diff <= 5 ? diff : diff - 10); }
+
+        function setTo(d, v) {
+            const diff = ((v - d.v) + 10) % 10;
+            if (diff) step(d, diff <= 5 ? diff : diff - 10);
+        }
+
         if (useCombo) {
-            pw.hidden = true; combo.hidden = false;
-            $("#hintLbl").removeAttribute("for"); combo.setAttribute("aria-labelledby", "hintLbl");
+            pw.hidden = true;
+            combo.hidden = false;
+            $("#hintLbl").removeAttribute("for");
+            combo.setAttribute("aria-labelledby", "hintLbl");
             combo.innerHTML = [...PASS].map((_, i) => `<div class="dial" tabindex="0" role="spinbutton" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-label="number ${i + 1} of ${PASS.length}">
                 <button type="button" class="dial-btn" data-dir="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1 7l5-5 5 5"/></svg></button>
-                <span class="dial-win"><span class="dial-strip">${Array.from({ length: 30 }, (_, k) => `<span>${k % 10}</span>`).join("")}</span></span>
+                <span class="dial-win"><span class="dial-strip">${Array.from({length: 30}, (_, k) => `<span>${k % 10}</span>`).join("")}</span></span>
                 <button type="button" class="dial-btn" data-dir="-1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg></button></div>`).join("");
             combo.querySelectorAll(".dial").forEach((el, i) => {
-                const d = { el, strip: el.querySelector(".dial-strip"), v: 0, idx: 10, t: 0 };
-                dials.push(d); setIdx(d, 10, false);
+                const d = {el, strip: el.querySelector(".dial-strip"), v: 0, idx: 10, t: 0};
+                dials.push(d);
+                setIdx(d, 10, false);
                 el.querySelectorAll(".dial-btn").forEach(b => b.addEventListener("click", () => step(d, +b.dataset.dir)));
                 const win = el.querySelector(".dial-win");
                 let y0 = null, moved = false, acc = 0;
-                win.addEventListener("pointerdown", e => { y0 = e.clientY; moved = false; try { win.setPointerCapture(e.pointerId); } catch (x) {} });
+                win.addEventListener("pointerdown", e => {
+                    y0 = e.clientY;
+                    moved = false;
+                    try {
+                        win.setPointerCapture(e.pointerId);
+                    } catch (x) {
+                    }
+                });
                 win.addEventListener("pointermove", e => {
                     if (y0 === null) return;
                     const dy = e.clientY - y0;
-                    if (Math.abs(dy) >= 20) { step(d, dy < 0 ? 1 : -1); y0 = e.clientY; moved = true; }
+                    if (Math.abs(dy) >= 20) {
+                        step(d, dy < 0 ? 1 : -1);
+                        y0 = e.clientY;
+                        moved = true;
+                    }
                 });
-                win.addEventListener("pointerup", () => { if (y0 !== null && !moved) step(d, 1); y0 = null; });
-                win.addEventListener("pointercancel", () => { y0 = null; });
-                el.addEventListener("wheel", e => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) >= 40) { step(d, acc < 0 ? 1 : -1); acc = 0; } }, { passive: false });
+                win.addEventListener("pointerup", () => {
+                    if (y0 !== null && !moved) step(d, 1);
+                    y0 = null;
+                });
+                win.addEventListener("pointercancel", () => {
+                    y0 = null;
+                });
+                el.addEventListener("wheel", e => {
+                    e.preventDefault();
+                    acc += e.deltaY;
+                    if (Math.abs(acc) >= 40) {
+                        step(d, acc < 0 ? 1 : -1);
+                        acc = 0;
+                    }
+                }, {passive: false});
                 el.addEventListener("keydown", e => {
-                    if (e.key === "ArrowUp") { e.preventDefault(); step(d, 1); }
-                    else if (e.key === "ArrowDown") { e.preventDefault(); step(d, -1); }
-                    else if (/^\d$/.test(e.key)) { e.preventDefault(); setTo(d, +e.key); if (dials[i + 1]) dials[i + 1].el.focus(); }
-                    else if (e.key === "ArrowRight" && dials[i + 1]) dials[i + 1].el.focus();
+                    if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        step(d, 1);
+                    } else if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        step(d, -1);
+                    } else if (/^\d$/.test(e.key)) {
+                        e.preventDefault();
+                        setTo(d, +e.key);
+                        if (dials[i + 1]) dials[i + 1].el.focus();
+                    } else if (e.key === "ArrowRight" && dials[i + 1]) dials[i + 1].el.focus();
                     else if (e.key === "ArrowLeft" && dials[i - 1]) dials[i - 1].el.focus();
-                    else if (e.key === "Enter") { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); }
+                    else if (e.key === "Enter") {
+                        e.preventDefault();
+                        form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", {cancelable: true}));
+                    }
                 });
             });
         } else setTimeout(() => pw.focus(), 400);
 
         const value = () => useCombo ? dials.map(x => x.v).join("") : pw.value.trim().toLowerCase();
+
         function wrong() {
             tries++;
             msg.textContent = tries > WRONG.length ? (C.lastHint || "it's the night you said yes (00:55) ♡") : WRONG[tries - 1];
-            env.classList.remove("shake"); void env.offsetWidth; env.classList.add("shake");
+            env.classList.remove("shake");
+            void env.offsetWidth;
+            env.classList.add("shake");
         }
+
         function burst() {
             if (reduceMotion) return;
             const r = seal.getBoundingClientRect(), box = document.createElement("div");
-            box.className = "burst-box"; box.style.left = (r.left + r.width / 2) + "px"; box.style.top = (r.top + r.height / 2) + "px";
+            box.className = "burst-box";
+            box.style.left = (r.left + r.width / 2) + "px";
+            box.style.top = (r.top + r.height / 2) + "px";
             lock.appendChild(box);
-            popHearts(box, 26, { x: 130, y: [60, 220], spin: 60, step: .025, size: [14, 30], petal: i => i % 3 === 0 });
+            popHearts(box, 26, {x: 130, y: [60, 220], spin: 60, step: .025, size: [14, 30], petal: i => i % 3 === 0});
         }
+
         function success() {
-            if (done) return; done = true;
-            toTop(); if (!mix) bg.start();
+            if (done) return;
+            done = true;
+            toTop();
+            if (!mix) bg.start();
             msg.textContent = "";
-            seal.classList.add("cracked"); seal.innerHTML = `<span class="half l"></span><span class="half r"></span>`;
+            seal.classList.add("cracked");
+            seal.innerHTML = `<span class="half l"></span><span class="half r"></span>`;
             lock.classList.add("opening");
             burst();
             setTimeout(() => lock.classList.add("gone"), reduceMotion ? 0 : 1600);
             setTimeout(showCover, reduceMotion ? 300 : 2100);
-            setTimeout(() => { lock.hidden = true; }, reduceMotion ? 900 : 2800);
+            setTimeout(() => {
+                lock.hidden = true;
+            }, reduceMotion ? 900 : 2800);
         }
-        form.addEventListener("submit", e => { e.preventDefault(); if (done) return; value() === PASS.toLowerCase() ? success() : wrong(); });
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            if (done) return;
+            value() === PASS.toLowerCase() ? success() : wrong();
+        });
     })();
 })();
