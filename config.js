@@ -235,7 +235,7 @@ window.CONFIG = {
 
     // FILM ROLL: the strip of film frames on the cork board, left to right. Landscape photos fit best.
     // Each frame is a path, or { src: "...", caption: "..." } to add a caption. Add as many frames as you like.
-    filmRoll: ["photos/9.jpg", "photos/10.jpg", "photos/11.jpg", "photos/12.jpg", "photos/14.jpg", "photos/15.jpg", "photos/16.jpg"],          // use [] to hide the film strip
+    filmRoll: ["photos/9.jpg", "photos/10.jpg", "photos/11.jpg", "photos/12.jpg", "photos/14.jpg", "photos/15.jpg", "photos/16.jpg", "photos/17.jpg"],          // use [] to hide the film strip
 
     reasons: [
         "you were my best friend before anything else",
