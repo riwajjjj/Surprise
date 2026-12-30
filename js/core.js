@@ -44,7 +44,7 @@ const TEST = (() => {
 // open the site once with ?reset at the end of the address to wipe your test runs (opened letters, ticked boxes, player size…)
 if (TEST.has("reset")) {
     try {
-        ["opened", "openedLetters", "someday", "somedayDone", "torn", "tornReasons", "deckMin", "bgMuted", "nightNote",
+        ["opened", "openedLetters", "someday", "somedayDone", "torn", "tornReasons", "deckMin", "deckSize", "bgMuted", "nightNote",
             "bloomSeen", "hiddenHearts", "songRequests", "jarRead", "gardenWeather", "lastVisit", "liked"].forEach(k => localStorage.removeItem(k));
         Object.keys(localStorage).filter(k => k.startsWith("lyr")).forEach(k => localStorage.removeItem(k));   // the saved lyrics and timing nudges
     } catch (e) {

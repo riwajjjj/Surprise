@@ -533,22 +533,25 @@
         });   // the keyboard (Enter / Space)
 
         /* ---------- it lives in the bottom-left corner once the book is open ---------- */
-        // on a phone the music player fills the bottom, so it sits on top of the player instead
+        // if the music player is in its way, it sits on top of the player instead
+        // on a phone it also ducks away while it would be covering something she's reading or tapping:
+        const READING = "#finalLetter, #jarSlip, .sky-notes > *, .envelopes > *, #list li, #reqForm";
         const place = () => {
             if (document.hidden) return;
             const deck = $("#deck");
-            let b = 0;
-            if (deck && !deck.hidden && deck.classList.contains("in")) {
-                const r = deck.getBoundingClientRect(), me = el.getBoundingClientRect();
-                if (r.width && (innerWidth <= 640 || r.left < me.right + 6) && r.top < innerHeight) b = Math.max(0, innerHeight - r.top - 6);
-            }
-            el.style.setProperty("--pet-up", b + "px");
+            // how far up it has to sit when its left edge is at l, so it's never on top of the player
+            const upAt = l => {
+                if (!deck || deck.hidden || !deck.classList.contains("in")) return 0;
+                const r = deck.getBoundingClientRect();
+                return r.width && r.left < l + el.offsetWidth + 6 && r.top < innerHeight ? Math.max(0, innerHeight - r.top - 6) : 0;
+            };
+            let b = upAt(el.offsetLeft);
             // on a phone it never sits on the "together for" counter: it hops to the right side, or ducks away if there's no room there
             let x = 0, duck = false;
             if (innerWidth <= 640) {
                 const w = el.offsetWidth, h = el.offsetHeight, left = el.offsetLeft, right = innerWidth - w - 28;
-                const top = innerHeight - b - 4 - h * .8, bottom = innerHeight - b;
                 const covers = l => [".odo", ".odo-next"].some(s => {
+                    const up = upAt(l), top = innerHeight - up - 4 - h * .8, bottom = innerHeight - up;
                     const c = $(s);
                     if (!c || !c.textContent) return false;
                     const range = document.createRange();
@@ -559,7 +562,14 @@
                 if (covers(left)) {
                     if (covers(right)) duck = true; else x = right - left;
                 }
+                if (x) b = upAt(right);
+                const top = innerHeight - b - 4 - h * .8, bottom = innerHeight - b;
+                if ([...document.querySelectorAll(READING)].some(t => {
+                    const r = t.getBoundingClientRect();
+                    return r.width > 0 && r.right > left + x + 6 && r.left < left + x + w - 6 && r.bottom > top && r.top < bottom;
+                })) duck = true;
             }
+            el.style.setProperty("--pet-up", b + "px");
             el.style.setProperty("--pet-x", x + "px");
             cls("aside", x > 0);
             cls("ducked", duck);

@@ -452,7 +452,7 @@ html.night .pet-say::after {
 
 @media (max-width: 640px) {
     .pet {
-        width: 128px;
+        width: 104px;
         bottom: calc(max(4px, env(safe-area-inset-bottom, 0px)) + var(--pet-up))
     }
 
