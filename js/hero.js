@@ -50,31 +50,89 @@
                 if (d < t) d = dayNum(w.y + 1, +m[2] - 1, +m[1]);
                 c.push([d, s.label, false]);
             });
-            c.sort((a, b) => a[0] - b[0]);
-            return {label: c[0][1], inDays: c[0][0] - t, ours: c[0][2]};
+            // your own months and days only begin at 'sinceTime' (00:55). A yearly day, like her birthday, starts at midnight
+            const early = w.h * 60 + w.mi < S.h * 60 + S.mi, waits = x => early && x[2] && x[0] === t;
+            c.sort((a, b) => a[0] - b[0] || waits(a) - waits(b));
+            return {label: c[0][1], inDays: c[0][0] - t, ours: c[0][2], waiting: waits(c[0])};
         }
 
-        el.innerHTML = `<div class="odo"><svg class="doodle spark sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 8 10 10-7 2-9 4-10 10-1-6-3-8-10-10 7-2 9-4 10-10z"/></svg><svg class="doodle spark sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 8 10 10-7 2-9 4-10 10-1-6-3-8-10-10 7-2 9-4 10-10z"/></svg><span class="odo-lbl">together for</span><span class="odo-digits" aria-hidden="true"></span><span class="odo-unit hand">days</span><span class="odo-time" aria-hidden="true"></span></div><p class="hand odo-next"></p>`;
+        el.innerHTML = `<div class="odo"><svg class="doodle spark sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 8 10 10-7 2-9 4-10 10-1-6-3-8-10-10 7-2 9-4 10-10z"/></svg><svg class="doodle spark sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 8 10 10-7 2-9 4-10 10-1-6-3-8-10-10 7-2 9-4 10-10z"/></svg><span class="odo-lbl">together for</span><span class="odo-digits" aria-hidden="true"></span><span class="odo-unit hand">days</span><span class="odo-time" aria-hidden="true"></span></div><p class="hand odo-next"></p><button class="odo-note" type="button" hidden></button>`;
         const digitsEl = el.querySelector(".odo-digits"), timeEl = el.querySelector(".odo-time"),
             nextEl = el.querySelector(".odo-next");
-        let wheels = [], rolled = false, shownDays = -1, shownDate = "", special = false;
-        const odoEl = el.querySelector(".odo");
+        const odoEl = el.querySelector(".odo"), unitEl = el.querySelector(".odo-unit"),
+            noteEl = el.querySelector(".odo-note");
+        let wheels = [], shape = "", rolled = false, shownDays = -1, shownDate = "", special = false, big = null;
+        let face = 0, faceT = 0, growT = 0;      // which side of the counter is showing: 0 = days, then FACES
         odoEl.title = "tap me ♡";
-        const hearts = n => popHearts(odoEl, n);   // little hearts that float up out of the counter
-        odoEl.addEventListener("click", () => hearts(10));
-        const digits = n => String(n).padStart(3, "0");
+        const hearts = (n, o) => popHearts(odoEl, n, o);   // little hearts that float up out of the counter
 
-        function build(len) {
-            digitsEl.innerHTML = Array.from({length: len}, (_, i) =>
-                `<span class="wheel"><span class="strip" style="--dl:${(i * .18).toFixed(2)}s">${[...Array(10).keys()].map(k => `<span>${k}</span>`).join("")}</span></span>`).join("");
-            wheels = [...digitsEl.querySelectorAll(".strip")];
-            void digitsEl.offsetWidth;
+        // testing (for you, not her): ?days=100 shows day 100, ?almost=100 starts 10 seconds before day 100 begins
+        const testDay = parseInt(TEST.get("almost") || TEST.get("days"), 10);
+        const shift = testDay >= 0 ? at(testDay) + (TEST.has("almost") ? -1e4 : 2000) - Date.now() : 0;
+        const clock = () => Date.now() + shift;
+
+        // the other things it can count. Each tap shows the next one, then it goes back to days by itself
+        const FACES = [null,
+            now => [Math.floor((now - start) / 36e5), "hours"],
+            now => {                                          // however many of today's weekday you've had, the first day included
+                const w = wallOf(now), t = dayNum(w.y, w.mo, w.d), n = Math.floor((t - startDay) / 7) + 1;
+                const name = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(t * 864e5).getUTCDay()];
+                return [n, n === 1 ? name : `${name}s`];
+            },
+            now => [Math.floor((now - start) / 6e4), "minutes"]
+        ];
+
+        const wheel = (i, cls = "") => `<span class="wheel${cls}"><span class="strip" style="--dl:${(i * (face ? .06 : .18)).toFixed(2)}s">${[...Array(10).keys()].map(k => `<span>${k}</span>`).join("")}</span></span>`;
+
+        function show(n, unit) {
+            const s = n.toLocaleString("en-US"), sh = s.replace(/\d/g, "0");
+            if (sh !== shape) {
+                if (shape && sh === "0" + shape) digitsEl.insertAdjacentHTML("afterbegin", wheel(0, " new"));   // 99 → 100: a new wheel slides in
+                else digitsEl.innerHTML = [...sh].map((c, i) => c === "0" ? wheel(i) : `<span class="comma">,</span>`).join("");
+                shape = sh;
+                wheels = [...digitsEl.querySelectorAll(".strip")];
+                void digitsEl.offsetWidth;
+            }
+            const d = s.replace(/\D/g, "");
+            wheels.forEach((w, i) => w.style.setProperty("--d", d[i]));
+            unitEl.textContent = unit;
         }
 
-        function show(days) {
-            const s = digits(days);
-            if (wheels.length !== s.length) build(s.length);
-            wheels.forEach((w, i) => w.style.setProperty("--d", s[i]));
+        const dayUnit = n => n === 1 ? "day" : "days";
+        const showFace = now => face ? show(...FACES[face](now)) : show(shownDays, dayUnit(shownDays));
+
+        function setFace(f) {
+            clearTimeout(growT);
+            clearTimeout(faceT);
+            face = f;
+            shape = "";
+            odoEl.classList.toggle("quick", f > 0);
+            showFace(clock());
+            tick();
+            if (f) faceT = setTimeout(() => setFace(0), 6000);
+        }
+
+        odoEl.addEventListener("click", () => {
+            hearts(10);
+            if (rolled) setFace((face + 1) % FACES.length);
+        });
+
+        // big days (config.js → bigDays): petals too, and a note that's only there that day
+        function showNote() {
+            noteEl.hidden = !big;
+            if (big) noteEl.innerHTML = `<span class="hand">${esc(big.label || "a note, only for today ♡")}</span>`;
+        }
+
+        noteEl.addEventListener("click", () => {
+            if (big) openLetter(`${big.on} of us —`, big.note, `${C.from} ♡`, "#ebc3cb");
+        });
+
+        function celebrate(wait = 0) {
+            const party = big ? {x: 170, y: [90, 280], petal: i => i % 3 === 0} : {};
+            setTimeout(() => hearts(big ? 46 : 24, party), wait);
+            setTimeout(() => hearts(big ? 34 : 16, party), wait + 1500);
+            if (big) setTimeout(() => hearts(34, party), wait + 3000);
+            setTimeout(showNote, wait + 900);
         }
 
         let onScreen = true;
@@ -85,7 +143,7 @@
 
         function tick() {
             if (document.hidden || !onScreen) return;
-            const now = Date.now();
+            const now = clock();
             if (now < start) {
                 el.hidden = true;
                 return;
@@ -95,23 +153,28 @@
             while (days > 0 && at(days) > now) days--;
             while (at(days + 1) <= now) days++;
             const r = Math.floor((now - at(days)) / 1000);
-            timeEl.textContent = `+ ${pad(Math.floor(r / 3600))}h ${pad(Math.floor(r % 3600 / 60))}m ${pad(r % 60)}s`;
+            timeEl.textContent = face ? "of us ♡" : `+ ${pad(Math.floor(r / 3600))}h ${pad(Math.floor(r % 3600 / 60))}m ${pad(r % 60)}s`;
             if (days !== shownDays) {
-                if (!wheels.length) build(digits(days).length);
                 shownDays = days;
-                el.setAttribute("aria-label", `together for ${days} days`);
-                if (rolled) show(days);
+                el.setAttribute("aria-label", `together for ${days} ${dayUnit(days)}`);
+                if (rolled && !face) showFace(now);
             }
-            const w = wallOf(now), today = `${w.y}-${w.mo}-${w.d}`;
+            if (rolled && face) showFace(now);
+            // looked at again when the date changes, and again at 'sinceTime' (00:55), when the day really begins
+            const w = wallOf(now), today = `${w.y}-${w.mo}-${w.d}-${w.h * 60 + w.mi >= S.h * 60 + S.mi}`;
             if (today !== shownDate) {
                 shownDate = today;
-                const ms = milestone(now);
-                special = ms.inDays === 0;
-                nextEl.classList.toggle("today", special);
+                const ms = milestone(now), was = special;
+                special = ms.inDays === 0 && !ms.waiting;
+                big = special && ms.ours && (C.bigDays || []).find(b => b && b.note && `${b.on} of us` === ms.label) || null;
+                nextEl.classList.toggle("today", ms.inDays === 0);
                 odoEl.classList.toggle("special", special);
-                nextEl.textContent = special ? (ms.ours ? `happy ${ms.label} ♡` : `today: ${ms.label} ♡`)
-                    : ms.inDays === 1 ? `${ms.label} is tomorrow ♡`
-                        : `next: ${ms.label} ♡ (${ms.inDays} sleeps)`;
+                nextEl.textContent = ms.waiting ? `almost… ${pad(S.h)}:${pad(S.mi)} ♡`
+                    : special ? (ms.ours ? `happy ${ms.label} ♡` : `today: ${ms.label} ♡`)
+                        : ms.inDays === 1 ? `${ms.label} is tomorrow ♡`
+                            : `next: ${ms.label} ♡ (${ms.inDays} sleeps)`;
+                if (!big) showNote();
+                if (rolled && special && !was) celebrate(face ? 0 : 1500);   // she's watching when it turns
             }
         }
 
@@ -123,11 +186,14 @@
         rollCounter = () => {
             if (rolled) return;
             rolled = true;
-            if (shownDays >= 0) show(shownDays);
-            if (special) {
-                setTimeout(() => hearts(24), 1700);
-                setTimeout(() => hearts(16), 3200);
-            }   // a milestone today: celebrate
+            if (shownDays < 0) return;
+            // the day it grows a wheel (10, 100, 1000): show yesterday's number first, then let the new wheel roll in
+            const grows = special && !reduceMotion && shownDays > 1 && String(shownDays - 1).length < String(shownDays).length;
+            if (grows) {
+                show(shownDays - 1, dayUnit(shownDays - 1));
+                growT = setTimeout(() => showFace(clock()), 2600);
+            } else showFace(clock());
+            if (special) celebrate(grows ? 4000 : 1700);   // a milestone today
         };
     })();
 

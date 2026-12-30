@@ -51,6 +51,20 @@ window.CONFIG = {
         {date: "08.08", label: "your birthday"},
         // { date: "21.09", label: "our first hangout" },
     ],
+    // BIG days: extra petals, and a note under the counter that is only there on that day (from your 'sinceTime').
+    // "on" = "50 days", "100 days", "3 months", "half a year", "1 year", "2 years"…   Test it: index.html?days=100   or   ?almost=100
+    bigDays: [
+        {
+            on: "100 days",
+            label: "a note, only for today ♡",
+            note: "100 days.\n\nat 12:55 am, 100 days ago, u picked the right answer. i told myself i'd act normal about it. i have not acted normal for even one of them.\n\ni still get happy when ur name shows up on my phone. every time. it's a little embarrassing.\n\nthis note is only here today, so read it twice.\n\nhappy 100 days. let's do the next 100 too. i love u."
+        },
+        {
+            on: "1 year",
+            label: "one whole year ♡",
+            note: "a whole year.\n\nthe earth went all the way around the sun and we're right back where we started. same night, same time. except now i know what it's like to have u, and i'm never giving that back.\n\nthank u for saying yes. thank u for staying my best friend after u did.\n\nthis note is only here today. i'm here for all the other days.\n\nhappy 1 year. i love u."
+        }
+    ],
     friendsSince: "2025",                // when you became friends (shown on the ticket)
     sky: true,                           // "that night": the real star chart of the sky over Kathmandu at 00:55 on 07.10.2026 (false to hide)
     // the handwritten notes taped beside the star chart (the moon note is added on its own). Delete one to remove it.
