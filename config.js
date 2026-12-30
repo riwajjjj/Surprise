@@ -57,12 +57,7 @@ window.CONFIG = {
         {
             on: "100 days",
             label: "a note, only for today ♡",
-            note: "100 days.\n\nat 12:55 am, 100 days ago, u picked the right answer. i told myself i'd act normal about it. i have not acted normal for even one of them.\n\ni still get happy when ur name shows up on my phone. every time. it's a little embarrassing.\n\nthis note is only here today, so read it twice.\n\nhappy 100 days. let's do the next 100 too. i love u."
-        },
-        {
-            on: "1 year",
-            label: "one whole year ♡",
-            note: "a whole year.\n\nthe earth went all the way around the sun and we're right back where we started. same night, same time. except now i know what it's like to have u, and i'm never giving that back.\n\nthank u for saying yes. thank u for staying my best friend after u did.\n\nthis note is only here today. i'm here for all the other days.\n\nhappy 1 year. i love u."
+            note: "100 days.\n\ni knew you for more than a year before this, so i thought i already knew u. i didn't, not really. i knew the version of you that everyone gets.\n\nnow i know how quiet you get when you're tired. i know you will say that everything's fine with you even when it's not, just so you don't put a burden on me, but i hope you know that i will always know what's wrong even if you say it's nothing. i know u can tell something's wrong with me before i've said a word.\n\ni'm very thankful for the days when you showed patience with me, the days when you did not give up on me. i'm also very thankful that you can be so vulnerable with me, like how you trust me so much with everything.\n\ni hope being with me feels like our place does. somewhere you don't have to be okay, or funny, or strong. u can just sit there and be tired, and nobody's going anywhere. we're not going to give up on each other.\n\non the days u don't like urself very much, borrow how i see you. i've had 100 days of looking closely and i haven't changed my mind once.\n\nhappy 100 days."
         }
     ],
     friendsSince: "2025",                // when you became friends (shown on the ticket)
