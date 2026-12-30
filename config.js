@@ -86,6 +86,7 @@ window.CONFIG = {
     bloomNotes: [
         "one month of us ♡",
         "two months ago, at 12:55 am, u said yes. i've loved u a little more every minute since ♡",
+        "three tulips now. one for every month i got to call u mine. i can't wait to run out of pots ♡"
     ],
     // the garden window shows the real Kathmandu season and the weather outside right now (rain on the glass, fog, the Himalaya on clear autumn
     // and winter days, spring blossom, a Dashain kite in October). Live from open-meteo.com, no key needed. false = always a plain sunny window.
